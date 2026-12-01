@@ -478,7 +478,7 @@ export default function TestplanPageEn() {
 
       <div id="workshop">
       <WorkshopPanel
-        storageKey="softwaretest-workshop-testplan-en"
+        storageKey="softwaretest-workshop-testplan"
         requirementId="REQ-01"
         requirementText="A registered user can log in with email and password. After 5 failed attempts the account is locked for 15 minutes."
         labels={{

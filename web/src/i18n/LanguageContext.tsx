@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { t } from './ui'
 
 export type Lang = 'da' | 'en'
 
@@ -50,6 +51,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang
+    document.title = `${t(lang, 'homeTitle')} | Mercantec`
   }, [lang])
 
   const value = useMemo(

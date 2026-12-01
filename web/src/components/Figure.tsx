@@ -57,7 +57,7 @@ export default function Figure({
               <span className="figure__source">
                 {caption ? ' · ' : null}
                 <a href={sourceUrl} target="_blank" rel="noreferrer">
-                  {sourceLabel ?? 'Kilde'}
+                  {sourceLabel ?? t(lang, 'figureSource')}
                 </a>
               </span>
             ) : null}

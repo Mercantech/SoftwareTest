@@ -1,12 +1,12 @@
 import LessonLayout from '../../components/LessonLayout'
-import type { LinkedPresentation } from '../../components/PresentMode'
+import type { UnitLessonPresentationProps } from './UnitPage'
 import Callout from '../../components/Callout'
 import CodeBlock from '../../components/CodeBlock'
 import MermaidDiagram from '../../components/MermaidDiagram'
 import Figure from '../../components/Figure'
 import Split from '../../components/Split'
 import UnitOrderLessonDa from './UnitOrderLesson.da'
-import { unitOrderSlides } from './unitOrderSlides'
+import { constraintExamples, partnerExerciseCommands, zeroQuantityTest } from './unitOrderExamples'
 
 const strategyChart = `
 flowchart LR
@@ -34,16 +34,17 @@ flowchart LR
   Refactor --> Red
 `
 
-export default function UnitPageDa({ linkedPresentation }: { linkedPresentation?: LinkedPresentation }) {
+export default function UnitPageDa({ slides, linkedPresentation, presentationLinks }: UnitLessonPresentationProps) {
 
   return (
-    <LessonLayout module="test" slides={unitOrderSlides} linkedPresentation={linkedPresentation}>
+    <LessonLayout module="test" slides={slides} linkedPresentation={linkedPresentation}>
       <h1>Din første unit test i en C#-app</h1>
       <p>
         Føj et NUnit-projekt til en eksisterende app, fang en fejl i prisen på en ordre,
         og test hvad der sker, når kunden gennemfører købet. Vælg <strong>Presenter</strong>{' '}
         for at vise det 30 minutter lange oplæg på storskærm.
       </p>
+      {presentationLinks}
       <nav aria-label="Genveje i lektionen">
         <p>
           <a href="#foerste-test">Opsætning og første test</a>{' · '}
@@ -161,14 +162,7 @@ export default function UnitPageDa({ linkedPresentation }: { linkedPresentation?
         En femte test kan undersøge nul. Når det forventede resultat er en exception,
         samles Act og Assert omkring det kald, der skal afvises.
       </p>
-      <CodeBlock language="csharp">{`[Test]
-public void AddLine_ZeroQuantity_ThrowsArgumentOutOfRangeException()
-{
-    var order = new Order();
-
-    Assert.Throws<ArgumentOutOfRangeException>(
-        () => order.AddLine(unitPrice: 100m, quantity: 0));
-}`}</CodeBlock>
+      <CodeBlock language="csharp">{zeroQuantityTest}</CodeBlock>
       <Callout type="tip">
         Navngiv tests efter mønsteret <code>Metode_Scenarie_ForventetResultat</code>. Når en test
         fejler i CI, skal navnet alene fortælle dig, hvad der er galt – uden at åbne filen.
@@ -181,8 +175,7 @@ public void AddLine_ZeroQuantity_ThrowsArgumentOutOfRangeException()
         Andet argument angiver kravet til resultatet. Den rækkefølge gør det lettere at
         sammenholde koden med fejlbeskedens <code>Expected</code> og <code>But was</code>.
       </p>
-      <CodeBlock language="csharp">{`Assert.That(order.Total(new ClubDiscount()), Is.EqualTo(180m));
-Assert.That(order.Status, Is.EqualTo(OrderStatus.Draft));`}</CodeBlock>
+      <CodeBlock language="csharp">{constraintExamples}</CodeBlock>
 
       <h2>Interfaces og Moq – eksempel fra h4-mags (IMailService)</h2>
       <p>
@@ -503,11 +496,7 @@ public class UserRegistrationServiceTests
           Kør <code>dotnet test</code>. Fandt I en bug? Fortæl makkeren – det er hele pointen.
         </li>
       </ol>
-      <CodeBlock language="bash">{`dotnet new nunit -n Shop.Tests
-cd Shop.Tests
-dotnet add package Moq
-dotnet add reference ../Shop/Shop.csproj
-dotnet test`}</CodeBlock>
+      <CodeBlock language="bash">{partnerExerciseCommands}</CodeBlock>
 
       <h3>Tjekliste til en god unit-test</h3>
       <ul>

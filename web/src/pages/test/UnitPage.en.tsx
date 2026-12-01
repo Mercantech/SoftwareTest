@@ -1,11 +1,12 @@
-import { Link } from 'react-router-dom'
 import LessonLayout from '../../components/LessonLayout'
-import type { LinkedPresentation } from '../../components/PresentMode'
+import type { UnitLessonPresentationProps } from './UnitPage'
 import Callout from '../../components/Callout'
 import CodeBlock from '../../components/CodeBlock'
 import MermaidDiagram from '../../components/MermaidDiagram'
 import Figure from '../../components/Figure'
 import Split from '../../components/Split'
+import UnitOrderLessonEn from './UnitOrderLesson.en'
+import { constraintExamples, partnerExerciseCommands, zeroQuantityTest } from './unitOrderExamples'
 
 const strategyChart = `
 flowchart LR
@@ -33,19 +34,29 @@ flowchart LR
   Refactor --> Red
 `
 
-type UnitPageEnProps = {
-  linkedPresentation?: LinkedPresentation
-  danishDeckUrl: string
-}
-
-export default function UnitPageEn({ linkedPresentation, danishDeckUrl }: UnitPageEnProps) {
+export default function UnitPageEn({ slides, linkedPresentation, presentationLinks }: UnitLessonPresentationProps) {
 
   return (
-    <LessonLayout module="test" linkedPresentation={linkedPresentation}>
-      <h1>Unit testing</h1>
-      <p><Link to={danishDeckUrl} state={{ fromUnitLesson: true }}>Open the Danish presentation (30 min.)</Link></p>
+    <LessonLayout module="test" slides={slides} linkedPresentation={linkedPresentation}>
+      <h1>Your first unit test in a C# app</h1>
+      <p>
+        Add an NUnit project to an existing app, catch an order pricing bug and test what happens
+        when the customer submits the order. Select <strong>Present</strong> to show the
+        30-minute presentation on a projector.
+      </p>
+      {presentationLinks}
+      <nav aria-label="Lesson shortcuts">
+        <p>
+          <a href="#foerste-test">Setup and first test</a>{' · '}
+          <a href="#rabatregler">Discount policies</a>{' · '}
+          <a href="#order-submit">Order.Submit()</a>{' · '}
+          <a href="#ordre-kildekode">Source code</a>{' · '}
+          <a href="#fordybelse">Further reading</a>
+        </p>
+      </nav>
+      <UnitOrderLessonEn />
 
-      <h2>Learning objectives</h2>
+      <h2 id="fordybelse">A closer look at test design</h2>
       <Split
         media={
           <Figure
@@ -57,8 +68,8 @@ export default function UnitPageEn({ linkedPresentation, danishDeckUrl }: UnitPa
         }
       >
         <p>
-          After this lesson (Day 26) you should be able to do three things. They are deliberately
-          phrased as actions – you should be able to <em>do</em> them, not just recognize them:
+          Once your project has its first test, you can start judging the quality of the next
+          ones. Use the sections below to work towards three learning objectives.
         </p>
         <ul>
           <li>
@@ -70,8 +81,8 @@ export default function UnitPageEn({ linkedPresentation, danishDeckUrl }: UnitPa
             <strong>Moq</strong> to replace dependencies behind interfaces.
           </li>
           <li>
-            Assess code written by others: Is it testable? Which tests are missing? Can you write them
-            without changing the production code more than absolutely necessary?
+            Decide which parts of someone else’s code you can test directly and which need a
+            clearer boundary to the database or other external systems.
           </li>
         </ul>
       </Split>
@@ -144,80 +155,27 @@ export default function UnitPageEn({ linkedPresentation, danishDeckUrl }: UnitPa
         (mail, database, network, time).
       </p>
 
-      <h2>The AAA pattern: Arrange – Act – Assert</h2>
+      <h2>AAA and boundary values</h2>
       <p>
-        Almost all good unit tests share the same three-part shape. <strong>Arrange</strong> sets up
-        what is to be tested (objects, test data, mocks). <strong>Act</strong> calls exactly the one
-        operation you want to test. <strong>Assert</strong> checks the result. Keep the three blocks
-        separated by a blank line, and let Act be <em>a single line</em> – if you need more, the
-        unit is probably too large, or the API too awkward.
+        The order has a boundary value too. An order line needs at least one unit.
+        The successful <code>Submit()</code> test covers exactly one. A fifth test can check
+        zero. When you expect an exception, wrap the call you expect to reject in the assertion.
+        This combines the Act and Assert steps.
       </p>
-      <CodeBlock language="csharp">{`using NUnit.Framework;
-
-namespace Shop.Tests;
-
-public class PriceCalculatorTests
-{
-    [Test]
-    public void ApplyDiscount_TenPercent_ReturnsReducedPrice()
-    {
-        // Arrange
-        var calculator = new PriceCalculator();
-        var originalPrice = 200m;
-
-        // Act
-        var result = calculator.ApplyDiscount(originalPrice, percent: 10);
-
-        // Assert
-        Assert.That(result, Is.EqualTo(180m));
-    }
-
-    [Test]
-    public void ApplyDiscount_NegativePercent_ThrowsArgumentOutOfRange()
-    {
-        // Arrange
-        var calculator = new PriceCalculator();
-
-        // Act + Assert (exceptions are tested together)
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => calculator.ApplyDiscount(100m, percent: -5));
-    }
-}`}</CodeBlock>
+      <CodeBlock language="csharp">{zeroQuantityTest}</CodeBlock>
       <Callout type="tip">
-        Name tests using the pattern <code>Method_Scenario_ExpectedResult</code>. When a test fails
-        in CI, the name alone should tell you what is wrong – without opening the file.
+        Name tests using the pattern <code>Method_Scenario_ExpectedResult</code>. If a test fails
+        in CI, its name should tell you what went wrong before you open the file.
       </Callout>
 
-      <h3>Assert.That (constraint model) vs. classic NUnit</h3>
+      <h3>Express the expectation with Assert.That</h3>
       <p>
-        NUnit has two styles. The <strong>classic model</strong> (<code>Assert.AreEqual</code>,{' '}
-        <code>Assert.IsTrue</code>, etc.) is the old one; it has been moved to a separate namespace
-        and no new features are added to it. The <strong>constraint model</strong> (
-        <code>Assert.That(actual, Is.EqualTo(expected))</code>) is recommended today: it reads like
-        a sentence, has better failure messages and can be combined (<code>Is.Not.Null.And.Length.GreaterThan(3)</code>).
+        In older NUnit code, you may encounter <code>Assert.AreEqual(expected, actual)</code>.
+        This lesson uses the constraint model. The observed result goes first and the second
+        argument states the requirement. This makes it easier to match the code to the failure
+        message’s <code>Expected</code> and <code>But was</code> values.
       </p>
-      <CodeBlock language="csharp">{`// CLASSIC (avoid in new code) - the order (expected, actual) is easy to mix up
-Assert.AreEqual(180m, result);
-Assert.IsTrue(user.IsActive);
-Assert.IsNotNull(user.Email);
-
-// CONSTRAINT MODEL (recommended) - actual first, then a readable constraint
-Assert.That(result, Is.EqualTo(180m));
-Assert.That(user.IsActive, Is.True);
-Assert.That(user.Email, Is.Not.Null.And.Contains("@"));
-
-// Multiple asserts in the same test without stopping at the first failure
-Assert.Multiple(() =>
-{
-    Assert.That(order.Total, Is.EqualTo(250m));
-    Assert.That(order.Lines, Has.Count.EqualTo(2));
-    Assert.That(order.Status, Is.EqualTo(OrderStatus.Created));
-});`}</CodeBlock>
-      <p>
-        On failure, the constraint model gives a message like <code>Expected: 180 But was: 200</code>{' '}
-        – the classic model does too, but if you get the argument order wrong, the message becomes
-        directly misleading. It is a small thing that saves a lot of debugging.
-      </p>
+      <CodeBlock language="csharp">{constraintExamples}</CodeBlock>
 
       <h2>Interfaces and Moq – example from h4-mags (IMailService)</h2>
       <p>
@@ -416,11 +374,10 @@ public class UserRegistrationServiceTests
       </p>
       <h3>Dependency Injection (DI)</h3>
       <p>
-        DI is the prerequisite for both. When the class receives its dependencies from the outside
-        (via the constructor), the test can insert fake versions; in production, ASP.NET Core's DI
-        container (<code>builder.Services.AddScoped&lt;IMailService, SmtpMailService&gt;()</code>)
-        inserts the real ones. Same class, two worlds – and without changing a single line in the
-        class.
+        The order example can be tested using ordinary C# objects. When a service also needs to
+        send email, its constructor can accept an <code>IMailService</code>. The test supplies a
+        test double. In the app, ASP.NET Core can supply the real sender through{' '}
+        <code>builder.Services.AddScoped&lt;IMailService, SmtpMailService&gt;()</code>.
       </p>
       <Callout type="danger">
         Never call <code>DateTime.Now</code>, <code>new HttpClient()</code> or{' '}
@@ -541,11 +498,7 @@ public class UserRegistrationServiceTests
           point.
         </li>
       </ol>
-      <CodeBlock language="bash">{`dotnet new nunit -n Shop.Tests
-cd Shop.Tests
-dotnet add package Moq
-dotnet add reference ../Shop/Shop.csproj
-dotnet test`}</CodeBlock>
+      <CodeBlock language="bash">{partnerExerciseCommands}</CodeBlock>
 
       <h3>Checklist for a good unit test</h3>
       <ul>

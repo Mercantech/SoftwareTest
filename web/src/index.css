@@ -693,6 +693,18 @@ pre {
   }
 }
 
+@media (max-width: 640px) and (max-height: 680px) {
+  .present-mode--curated .present-mode__chrome {
+    padding-block: 0.35rem;
+  }
+  .present-mode--curated .present-mode__stage {
+    padding-block: 0.15rem;
+  }
+  .present-mode__content > * + * {
+    margin-top: 0.45rem;
+  }
+}
+
 @keyframes present-slide-in {
   from {
     opacity: 0;

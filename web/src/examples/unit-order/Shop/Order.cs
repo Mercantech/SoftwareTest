@@ -22,7 +22,7 @@ public sealed class Order
     public void Submit()
     {
         if (_lines.Count == 0)
-            throw new InvalidOperationException("En tom ordre kan ikke indsendes.");
+            throw new InvalidOperationException("An empty order cannot be submitted.");
 
         Status = OrderStatus.Submitted;
     }

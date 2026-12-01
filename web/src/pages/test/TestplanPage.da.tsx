@@ -478,7 +478,7 @@ export default function TestplanPageDa() {
 
       <div id="workshop">
       <WorkshopPanel
-        storageKey="softwaretest-workshop-testplan-da"
+        storageKey="softwaretest-workshop-testplan"
         requirementId="KRAV-01"
         requirementText="En registreret bruger kan logge ind med email og adgangskode. Efter 5 mislykkede forsøg låses kontoen i 15 minutter."
         labels={{

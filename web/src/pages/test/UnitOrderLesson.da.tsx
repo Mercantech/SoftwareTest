@@ -1,55 +1,10 @@
-import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CodeBlock from '../../components/CodeBlock'
-import brokenTotal from '../../examples/unit-order/Before/Total.cs.txt?raw'
-import order from '../../examples/unit-order/Shop/Order.cs?raw'
-import discountPolicies from '../../examples/unit-order/Shop/DiscountPolicies.cs?raw'
-import orderStatus from '../../examples/unit-order/Shop/OrderStatus.cs?raw'
-import orderTests from '../../examples/unit-order/Shop.Tests/OrderTests.cs?raw'
-
-const setupCommands = `dotnet new nunit -n Shop.Tests -f net10.0
-dotnet sln Shop.sln add Shop.Tests/Shop.Tests.csproj
-dotnet add Shop.Tests/Shop.Tests.csproj reference Shop/Shop.csproj`
-
-const firstTestCommand =
-  'dotnet test Shop.Tests/Shop.Tests.csproj --filter "Name=Total_TwoItemsWithClubDiscount_Returns180"'
-
-const sourceFiles = [
-  { path: 'Shop/Order.cs', source: order },
-  { path: 'Shop/DiscountPolicies.cs', source: discountPolicies },
-  { path: 'Shop/OrderStatus.cs', source: orderStatus },
-  { path: 'Shop.Tests/OrderTests.cs', source: orderTests },
-]
-
-function Commands({ children }: { children: string }) {
-  const container = useRef<HTMLDivElement>(null)
-  const [message, setMessage] = useState('')
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(children)
-      setMessage('Kopieret')
-    } catch {
-      const code = container.current?.querySelector('pre code')
-      const selection = window.getSelection()
-      if (code && selection) {
-        const range = document.createRange()
-        range.selectNodeContents(code)
-        selection.removeAllRanges()
-        selection.addRange(range)
-      }
-      setMessage('Kopiér den markerede tekst med Ctrl+C eller ⌘C.')
-    }
-  }
-
-  return (
-    <div ref={container}>
-      <CodeBlock language="bash">{children}</CodeBlock>
-      <button type="button" className="btn btn--ghost" onClick={copy}>Kopiér kommandoer</button>{' '}
-      <span role="status">{message}</span>
-    </div>
-  )
-}
+import { Commands, OrderSourceFiles } from './UnitOrderControls'
+import {
+  correctedTotal, failure, firstProjectCommands, firstTest, firstTestCommand, originalTotal,
+  policyDefinitions, rejectEmptyOrder, runAllCommand, setupCommands,
+} from './unitOrderExamples'
 
 export default function UnitOrderLessonDa() {
   return (
@@ -86,9 +41,7 @@ export default function UnitOrderLessonDa() {
           på de viste stier. Erstat NUnit-skabelonens <code>UnitTest1.cs</code> med
           <code> OrderTests.cs</code>, så den tomme skabelontest ikke kommer med.
         </p>
-        <Commands>{`dotnet new sln -n Shop --format sln
-dotnet new classlib -n Shop -f net10.0
-dotnet sln Shop.sln add Shop/Shop.csproj`}</Commands>
+        <Commands>{firstProjectCommands}</Commands>
       </details>
       <h3>Giv forventningen et navn</h3>
       <p>
@@ -96,16 +49,7 @@ dotnet sln Shop.sln add Shop/Shop.csproj`}</Commands>
         <a href="#ordre-kildekode">Kildekode</a>, hvis du vil kopiere hele klassen med dens
         namespaces. Her er den første testmetode.
       </p>
-      <CodeBlock language="csharp">{`[Test]
-public void Total_TwoItemsWithClubDiscount_Returns180()
-{
-    var order = new Order();
-    order.AddLine(unitPrice: 100m, quantity: 2);
-
-    var total = order.Total(new ClubDiscount());
-
-    Assert.That(total, Is.EqualTo(180m));
-}`}</CodeBlock>
+      <CodeBlock language="csharp">{firstTest}</CodeBlock>
       <p>
         <strong>Arrange</strong> opretter ordren og lægger to enheder på én ordrelinje.
         <strong> Act</strong> beder ordren beregne prisen for en klubkunde. <strong>Assert</strong>{' '}
@@ -117,21 +61,16 @@ public void Total_TwoItemsWithClubDiscount_Returns180()
         For at genskabe kundens fejl i det færdige eksempel kan du midlertidigt erstatte
         <code> Total</code>-metoden i <code>Shop/Order.cs</code> med den tidligere version her.
       </p>
-      <CodeBlock language="csharp">{brokenTotal.replace(/^ {4}/gm, '').trimEnd()}</CodeBlock>
+      <CodeBlock language="csharp">{originalTotal}</CodeBlock>
       <p>Kør kun klubkundens test, så du kan følge den samme forventning gennem rettelsen.</p>
       <Commands>{firstTestCommand}</Commands>
-      <CodeBlock language="text">{`Expected: 180m
-But was:  190m`}</CodeBlock>
+      <CodeBlock language="text">{failure}</CodeBlock>
       <p>
         NUnit fandt testen og nåede frem til sammenligningen. Den gamle beregning giver rabat
         på én enhed og lægger den anden til til fuld pris. Derfor får vi 90 + 100 = 190 kr.
         Ret <code>Total</code>, så rabatreglen modtager hele ordrebeløbet på 200 kr.
       </p>
-      <CodeBlock language="csharp">{`public decimal Total(IDiscountPolicy policy)
-{
-    var subtotal = _lines.Sum(line => line.UnitPrice * line.Quantity);
-    return policy.Apply(subtotal);
-}`}</CodeBlock>
+      <CodeBlock language="csharp">{correctedTotal}</CodeBlock>
       <p>
         Kør samme kommando igen. Nu består testen med den oprindelige forventning på 180 kr.
         Behold testen, når du ændrer modellen. Den vil afsløre en regression, hvis fejlen
@@ -145,7 +84,7 @@ But was:  190m`}</CodeBlock>
         ejer varelinjerne og beregner subtotalen. Den valgte regel afgør, hvad kunden skal
         betale. Det er polymorfi i brug.
       </p>
-      <CodeBlock language="csharp">{discountPolicies.trim()}</CodeBlock>
+      <CodeBlock language="csharp">{policyDefinitions}</CodeBlock>
       <p>
         Test hver kundetype gennem det samme offentlige kald, <code>order.Total(policy)</code>.
         Brug de rigtige domæneobjekter. De er hurtige at oprette, og samspillet mellem dem er
@@ -172,10 +111,7 @@ But was:  190m`}</CodeBlock>
           <tr><td>Kladde med én vare</td><td><code>Submit()</code></td><td>Status ændres til <code>Submitted</code>.</td></tr>
         </tbody>
       </table>
-      <CodeBlock language="csharp">{`var order = new Order();
-
-Assert.Throws<InvalidOperationException>(() => order.Submit());
-Assert.That(order.Status, Is.EqualTo(OrderStatus.Draft));`}</CodeBlock>
+      <CodeBlock language="csharp">{rejectEmptyOrder}</CodeBlock>
       <p>
         Begge assertions hører til samme afvisning. En metode kan ændre status til
         <code> Submitted</code> og derefter kaste en exception. En test, som kun kontrollerer
@@ -195,17 +131,9 @@ Assert.That(order.Status, Is.EqualTo(OrderStatus.Draft));`}</CodeBlock>
         tilfælde fra oplægget. Hele eksemplet ligger også samlet med solution og projektfiler.
         {' '}<a href="https://github.com/Mercantech/SoftwareTest/tree/main/web/src/examples/unit-order">Åbn hele NUnit-eksemplet på GitHub.</a>
       </p>
-      {sourceFiles.map(({ path, source }) => (
-        <details key={path}>
-          <summary><code>{path}</code></summary>
-          <CodeBlock language="csharp">{source.trimEnd()}</CodeBlock>
-          <a download={path.split('/').pop()} href={`data:text/plain;charset=utf-8,${encodeURIComponent(source)}`}>
-            Hent {path.split('/').pop()}
-          </a>
-        </details>
-      ))}
+      <OrderSourceFiles />
       <p>Kør alle test fra mappen med solutionen. Med den rettede kode skal alle fire bestå.</p>
-      <Commands>{'dotnet test Shop.sln'}</Commands>
+      <Commands>{runAllCommand}</Commands>
       <h3>Hvis den første kørsel driller</h3>
       <ul>
         <li><strong>Projektet kan ikke findes.</strong> Kør <code>dotnet sln list</code> fra solutionens mappe, og sammenlign projektstierne med kommandoerne ovenfor.</li>

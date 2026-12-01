@@ -41,17 +41,30 @@ type StoredState = {
   checked: string[]
 }
 
-function readStored(key: string): StoredState {
+function readStored(key: string): StoredState | undefined {
   try {
     const raw = localStorage.getItem(key)
-    if (!raw) return { selected: [], checked: [] }
+    if (!raw) return undefined
     const parsed = JSON.parse(raw) as StoredState
     return {
       selected: Array.isArray(parsed.selected) ? parsed.selected : [],
       checked: Array.isArray(parsed.checked) ? parsed.checked : [],
     }
   } catch {
-    return { selected: [], checked: [] }
+    return undefined
+  }
+}
+
+function readProgress(key: string): StoredState {
+  const saved = readStored(key)
+  if (saved) return saved
+
+  // Earlier versions stored progress for each language separately.
+  const danish = readStored(`${key}-da`)
+  const english = readStored(`${key}-en`)
+  return {
+    selected: [...new Set([...(danish?.selected ?? []), ...(english?.selected ?? [])])],
+    checked: [...new Set([...(danish?.checked ?? []), ...(english?.checked ?? [])])],
   }
 }
 
@@ -68,7 +81,7 @@ export default function WorkshopPanel({
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    const stored = readStored(storageKey)
+    const stored = readProgress(storageKey)
     setSelected(stored.selected)
     setChecked(stored.checked)
     setHydrated(true)

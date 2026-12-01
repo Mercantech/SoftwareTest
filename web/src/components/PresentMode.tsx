@@ -113,7 +113,7 @@ export default function PresentMode({ contentRef, slides, linkedPresentation }: 
       </button>
       {deck.length > 0 && (
         <SlideDialog
-          key={isLinked ? 'linked' : 'manual'}
+          key={linkedPresentation?.lang ?? 'manual'}
           deck={deck}
           lang={linkedPresentation?.lang ?? lang}
           onClose={linkedPresentation?.onClose ?? closeManual}
@@ -138,8 +138,12 @@ function SlideDialog({ deck, lang, onClose, triggerRef }: SlideDialogProps) {
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null)
   const [fullscreen, setFullscreen] = useState(false)
   const leavingFullscreenByButton = useRef(false)
+  const closing = useRef(false)
 
   const close = useCallback(() => {
+    // Escape and fullscreenchange can both arrive before browser Back has completed.
+    if (closing.current) return
+    closing.current = true
     if (document.fullscreenElement && document.fullscreenElement === dialogRef.current) {
       void document.exitFullscreen().catch(() => undefined)
     }
