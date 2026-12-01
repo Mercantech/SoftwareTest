@@ -40,7 +40,7 @@ public class OrderTests
     public void Submit_OrderWithOneLine_ChangesStatusToSubmitted()
     {
         var order = new Order();
-        order.AddLine(unitPrice: 100m, quantity: 1);
+        order.AddLine(unitPrice: 350m, quantity: 1);
 
         order.Submit();
 

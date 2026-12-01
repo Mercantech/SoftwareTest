@@ -1,0 +1,71 @@
+.present-mode__stage[hidden] { display: none; }
+.festival-deck-menu, .festival-deck-menu > div, .festival-deck-links, .festival-explore [role='group'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.festival-deck-menu {
+  justify-content: flex-end;
+  gap: 0.75rem 1.5rem;
+}
+.festival-deck-menu > div > span, .festival-deck-links {
+  font-size: 0.9rem;
+}
+.festival-deck-links a { text-decoration: underline; text-underline-offset: 0.16em; }
+.festival-slide-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: center;
+}
+.festival-slide-scene img {
+  display: block;
+  width: 100%;
+  max-height: 48vh;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.festival-slide-scene div > :first-child { margin-top: 0; }
+.festival-slide-scene div > :last-child { margin-bottom: 0; }
+.festival-steps { margin: 0; }
+.festival-steps > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
+  align-items: baseline;
+  gap: 0.85em;
+  padding: clamp(0.35em, 1.6vh, 0.65em) 0;
+  border-top: 1px solid var(--border);
+}
+.festival-steps dt { font-weight: 700; color: var(--accent); }
+.festival-steps dd { margin: 0; overflow-wrap: anywhere; }
+.festival-explore > p { margin: 0 0 0.8em; }
+.festival-explore button { font: inherit; }
+.festival-explore button[aria-pressed='true'] {
+  background: var(--accent-soft-2);
+  border-color: var(--accent);
+}
+.festival-explore__result {
+  margin-top: 1em;
+  padding: 0.65em 1em;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+}
+.festival-slide-logo { height: 2em; width: auto; vertical-align: middle; margin-right: 0.45em; }
+.festival-slide-table { font-variant-numeric: tabular-nums; }
+.festival-slide-table caption { color: var(--text-muted); text-align: left; font-size: 0.8em; }
+@media (max-width: 640px) {
+  .festival-deck-menu { justify-content: flex-start; }
+  .festival-slide-scene { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .festival-slide-scene img { max-height: 26vh; }
+  .festival-steps > div { grid-template-columns: minmax(0, 1fr); gap: 0.15em; }
+  .festival-explore button { font-size: 1rem; }
+  .festival-slide-table :is(td, th) { padding: 0.28em; }
+}
+@media (max-width: 400px) and (max-height: 700px) {
+  .present-mode .festival-demo__head,
+  .present-mode .festival-demo__guest,
+  .present-mode .festival-demo__trace { padding: 0.35rem 0.55rem; }
+  .present-mode .festival-demo__guest p { margin-block: 0.35em; }
+  .present-mode .festival-demo footer { padding-block: 0.2rem; }
+}

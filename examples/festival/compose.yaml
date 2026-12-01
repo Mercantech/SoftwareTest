@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: festival
+      POSTGRES_USER: festival
+      # Local classroom database on the private Compose network.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - festival-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "festival", "-d", "festival"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      ConnectionStrings__Festival: Host=db;Database=festival;Username=festival
+    ports:
+      - "127.0.0.1:${FESTIVAL_PORT:-5088}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  bruno:
+    profiles: [tools]
+    build:
+      context: .
+      target: bruno
+    volumes:
+      - ./bruno:/collection:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+  integration:
+    profiles: [tools]
+    build:
+      context: .
+      target: integration
+    environment:
+      FESTIVAL_BASE_URL: http://api:8080
+      ConnectionStrings__Festival: Host=db;Database=festival;Username=festival
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  festival-data:

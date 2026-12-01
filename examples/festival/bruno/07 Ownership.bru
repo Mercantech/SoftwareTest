@@ -1,0 +1,23 @@
+meta {
+  name: Noah cannot read Almas receipt
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/runs/{{runId}}/reservations/{{reservationId}}/receipt
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Noah
+}
+
+tests {
+  test("Noah cannot read Almas receipt", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().code).to.equal("wrong_guest");
+    expect(res.getBody()).not.to.have.property("amount");
+  });
+}

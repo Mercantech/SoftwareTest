@@ -5,6 +5,8 @@ import { getObjectiveByPath } from '../data/objectives'
 import { useLanguage } from '../i18n/LanguageContext'
 import { t } from '../i18n/ui'
 import PresentMode, { type LessonSlide, type LinkedPresentation } from './PresentMode'
+import FestivalPresenter from '../festival/FestivalPresenter'
+import { FestivalCourseContent } from '../festival/FestivalCourseContent'
 
 type LessonLayoutProps = {
   module: LessonModule
@@ -54,10 +56,18 @@ export default function LessonLayout({ module, children, toc, slides, linkedPres
       </aside>
       <div className="lesson-main-wrap">
         <div className="lesson-toolbar">
-          <PresentMode contentRef={contentRef} slides={slides} linkedPresentation={linkedPresentation} />
+          {module === 'test' && !slides ? (
+            <FestivalPresenter contentRef={contentRef} />
+          ) : (
+            <PresentMode contentRef={contentRef} slides={slides} linkedPresentation={linkedPresentation} />
+          )}
         </div>
         <article ref={contentRef} className="lesson-main lesson prose">
-          {children}
+          {module === 'test' && !slides ? (
+            <FestivalCourseContent slug={pathname.split('/').filter(Boolean).at(-1) ?? ''} lang={lang}>
+              {children}
+            </FestivalCourseContent>
+          ) : children}
         </article>
       </div>
       {toc ? (

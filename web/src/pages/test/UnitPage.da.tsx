@@ -6,6 +6,7 @@ import MermaidDiagram from '../../components/MermaidDiagram'
 import Figure from '../../components/Figure'
 import Split from '../../components/Split'
 import UnitOrderLessonDa from './UnitOrderLesson.da'
+import { FestivalReading } from '../../festival/FestivalCourseContent'
 import { constraintExamples, partnerExerciseCommands, zeroQuantityTest } from './unitOrderExamples'
 
 const strategyChart = `
@@ -40,14 +41,14 @@ export default function UnitPageDa({ slides, linkedPresentation, presentationLin
     <LessonLayout module="test" slides={slides} linkedPresentation={linkedPresentation}>
       <h1>Din første unit test i en C#-app</h1>
       <p>
-        Føj et NUnit-projekt til en eksisterende app, fang en fejl i prisen på en ordre,
-        og test hvad der sker, når kunden gennemfører købet. Vælg <strong>Presenter</strong>{' '}
-        for at vise det 30 minutter lange oplæg på storskærm.
+        Føj NUnit til en eksisterende solution, og test hvad der sker, når en gæst indsender
+        sin billetordre. Vælg <strong>Presenter</strong> for at vise det 30 minutter lange oplæg.
       </p>
       {presentationLinks}
+      <FestivalReading slug="unit" lang="da" embedded />
       <nav aria-label="Genveje i lektionen">
         <p>
-          <a href="#foerste-test">Opsætning og første test</a>{' · '}
+          <a href="#foerste-test">Udvidelse med prisberegning</a>{' · '}
           <a href="#rabatregler">Rabatregler</a>{' · '}
           <a href="#order-submit">Order.Submit()</a>{' · '}
           <a href="#ordre-kildekode">Kildekode</a>{' · '}

@@ -1,0 +1,23 @@
+meta {
+  name: Noah sees sold out
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/runs/{{runId}}/reservations
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Noah
+}
+
+tests {
+  test("Noah sees sold out", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().code).to.equal("sold_out");
+    expect(res.getBody().available).to.equal(0);
+  });
+}

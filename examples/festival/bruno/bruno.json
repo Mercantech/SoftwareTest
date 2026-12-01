@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Festival • Alma & Noah",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

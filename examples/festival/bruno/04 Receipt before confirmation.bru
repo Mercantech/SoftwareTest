@@ -1,0 +1,22 @@
+meta {
+  name: A reservation alone has no receipt
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/runs/{{runId}}/reservations/{{reservationId}}/receipt
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("A reservation alone has no receipt", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().code).to.equal("not_confirmed");
+  });
+}

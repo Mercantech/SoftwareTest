@@ -1,0 +1,29 @@
+meta {
+  name: New run with one ticket
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/runs
+  body: json
+  auth: none
+}
+
+body:json {
+  {"available": 1}
+}
+
+script:post-response {
+  bru.setVar("runId", res.getBody().runId);
+}
+
+tests {
+  test("New run with one ticket", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().available).to.equal(1);
+    expect(res.getBody().unitPrice).to.equal(350);
+    expect(res.getBody().currency).to.equal("DKK");
+    expect(res.getBody().runId).to.be.a("string");
+  });
+}

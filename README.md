@@ -33,6 +33,10 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 
 ## Ruter
 
+Festivalens sidste billet er den gennemgående case på de ti testsider. Åbn fællesoplægget på [dansk](https://testing.mercantec.tech/test/oversigt?present=da&deck=festival) eller [engelsk](https://testing.mercantec.tech/test/oversigt?present=en&deck=festival). Hver lektionsside har også sit eget oplæg.
+
+Browserdemoen kører i den enkelte fane. Det kørbare .NET-API, PostgreSQL, Bruno-collectionen og samtidighedstesten ligger i [festivaleksemplet](examples/festival/). Webbygget pakker de samme kildefiler i [klassens download](https://testing.mercantec.tech/downloads/festival-lab.zip).
+
 - `/` — forside
 - `/maalpinde` — hub over alle 15 målpinde
 - `/test/*` — test-pensum (unit, integration, Bruno, CI/CD, tryk, UX …)

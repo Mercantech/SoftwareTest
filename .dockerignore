@@ -6,7 +6,12 @@
 **/dist
 **/.vite
 **/coverage
+**/bin
+**/obj
+**/TestResults
 **/*.md
+!examples/festival/**/*.md
+!examples/festival/*.md
 .dockerignore
 docker-compose*.yml
 Dockerfile*

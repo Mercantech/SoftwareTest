@@ -1,0 +1,60 @@
+name: Festival lab
+run-name: ${{ inputs.demonstrate_failure && 'Classroom demo — expected receipt failure (351 DKK)' || 'Festival lab — verify the ticket sale' }}
+
+on:
+  push:
+    paths:
+      - "examples/festival/**"
+      - "web/src/examples/unit-order/**"
+      - ".github/workflows/festival.yml"
+  pull_request:
+    paths:
+      - "examples/festival/**"
+      - "web/src/examples/unit-order/**"
+      - ".github/workflows/festival.yml"
+  workflow_dispatch:
+    inputs:
+      demonstrate_failure:
+        description: "Expect DKK 351 to demonstrate a failing receipt test"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/festival
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Run unit tests
+        run: dotnet test ../../web/src/examples/unit-order/Shop.sln
+      - name: Start an isolated API and PostgreSQL
+        run: docker compose up -d --build --wait --wait-timeout 120
+      - name: Verify the two overlapping writes
+        run: docker compose run --build --rm integration
+      - name: Set the classroom receipt expectation to DKK 351
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.demonstrate_failure }}
+        run: |
+          sed -i 's/to.equal(350)/to.equal(351)/' 'bruno/06 Receipt.bru'
+          grep -Fq 'expect(receipt.amount).to.equal(351)' 'bruno/06 Receipt.bru'
+      - name: Run the Bruno collection
+        run: docker compose run --build --rm bruno
+      - name: Stop the lab
+        if: always()
+        run: docker compose down -v
+
+  release-gate:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark this revision ready for release review
+        run: echo "Festival lab passed unit tests, PostgreSQL concurrency and the receipt contract."

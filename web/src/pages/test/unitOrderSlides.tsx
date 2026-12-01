@@ -1,216 +1,116 @@
 import type { Lang } from '../../i18n/LanguageContext'
 import CodeBlock from '../../components/CodeBlock'
 import type { LessonSlide } from '../../components/PresentMode'
-import { failure, firstTest, runAllCommand } from './unitOrderExamples'
+import { Steps } from '../../festival/slideElements'
+import { rejectEmptyOrder, setupCommands } from './unitOrderExamples'
 import './unitOrderSlides.css'
 
 export function getUnitOrderSlides(lang: Lang): readonly LessonSlide[] {
-  const english = lang === 'en'
-  const text = (da: string, en: string) => english ? en : da
-
+  const t = (da: string, en: string) => lang === 'da' ? da : en
+  const p = (da: string, en: string) => <p>{t(da, en)}</p>
+  const code = (source: string, language = 'csharp') => <CodeBlock language={language}>{source}</CodeBlock>
+  const method = [
+    'public void Submit()',
+    '{',
+    '    if (_lines.Count == 0)',
+    '        throw new InvalidOperationException(',
+    '            "An empty order cannot be submitted.");',
+    '',
+    '    Status = OrderStatus.Submitted;',
+    '}',
+  ].join('\n')
+  const accepted = [
+    'var order = new Order();',
+    'order.AddLine(unitPrice: 350m, quantity: 1);',
+    '',
+    'order.Submit();',
+    '',
+    'Assert.That(order.Status, Is.EqualTo(OrderStatus.Submitted));',
+  ].join('\n')
   return [
     {
-      title: text('Hvor blev de sidste 10 kr. af?', 'Where did the last 10 kroner go?'),
-      section: text('Fejlen i kurven', 'The shopping cart bug'),
-      time: '0–2 min.',
-      content: <>
-        <p>{text(
-          'En klubkunde lægger to bøger à 100 kr. i kurven. Medlemsrabatten er 10 % på hele ordren.',
-          'A club member adds two books at DKK 100 each to the cart. Members get 10% off the entire order.',
-        )}</p>
-        <dl className="order-slide-values">
-          <div><dt>{text('Kunden skal betale', 'Expected price')}</dt><dd>{text('180 kr.', 'DKK 180')}</dd></div>
-          <div data-result="fail"><dt>{text('Webshoppen viser', 'Price shown at checkout')}</dt><dd>{text('190 kr.', 'DKK 190')}</dd></div>
-        </dl>
-        <p>{text(
-          'Med én bog ser prisen rigtig ud. Hvilken test ville have fanget fejlen?',
-          'The price looks right for a single book. Which test would have caught the bug?',
-        )}</p>
-      </>,
+      section: t('Find reglen', 'Find the rule'), time: '0–2 min.',
+      title: t('Må en tom ordre blive indsendt?', 'Can an empty order be submitted?'),
+      content: <><Steps rows={[
+        [t('Almas billet', 'Alma’s ticket'), t('En billetlinje til 350 DKK. Den eksisterende C#-app skal kunne indsende ordren.', 'One ticket line at DKK 350. The existing C# app must be able to submit this order.')],
+        [t('Den tomme kladde', 'The empty draft'), t('Ingen billetlinjer. Kaldet skal afvises, og status skal fortsat være Draft.', 'No ticket lines. The call must be rejected and status must remain Draft.')],
+      ]} />{p('Begge forløb går gennem den samme offentlige metode.', 'Both paths go through the same public method.')}</>,
     },
     {
-      title: text('Start dér, hvor prisen beregnes', 'Start where the price is calculated'),
-      section: text('Fejlen i kurven', 'The shopping cart bug'),
-      time: '2–3 min.',
-      content: <>
-        <ol className="order-slide-flow" aria-label={text('Ordrens vej gennem appen', 'The path of an order through the app')}>
-          <li>Blazor</li><li>{text('Web-API', 'Web API')}</li><li className="order-slide-focus"><code>Order.Total()</code></li>
-        </ol>
-        <p>{text(
-          'Testen opretter en ordre i hukommelsen og kalder den samme C#-metode som API’et. Prisen kan beregnes uden at starte browseren, webserveren eller PostgreSQL.',
-          'The test creates an order in memory and calls the same C# method as the API. It can calculate the price without starting a browser, web server or PostgreSQL.',
-        )}</p>
-      </>,
+      section: t('Find reglen', 'Find the rule'), time: '2–5 min.',
+      title: t('Find reglen i Order.Submit()', 'Find the rule in Order.Submit()'),
+      content: <>{code(method)}{p('Læs metoden fra toppen: Først tjek af ordrelinjer, dernæst ændring af status. En privat setter holder reglen i Order.', 'Read from the top: first check the order lines, then change status. A private setter keeps the rule inside Order.')}</>,
     },
     {
-      title: text('Føj NUnit til den eksisterende app', 'Add NUnit to the existing app'),
-      section: text('Testprojektet', 'The test project'),
-      time: '3–7 min.',
-      content: <>
-        <p>{english
-          ? <>Open the folder containing <code>Shop.sln</code> and the <code>Shop</code> project. Run these commands from that folder with the .NET 10 SDK.</>
-          : <>Åbn mappen med <code>Shop.sln</code> og app-projektet <code>Shop</code>. Kør fra den mappe med .NET 10 SDK.</>}</p>
-        <CodeBlock language="bash">{`dotnet new nunit -n Shop.Tests
-dotnet sln Shop.sln add Shop.Tests/Shop.Tests.csproj
-dotnet add Shop.Tests reference Shop/Shop.csproj`}</CodeBlock>
-        <p>{english
-          ? <>The reference points from <strong>Shop.Tests</strong> to <strong>Shop</strong>. That lets the test call the calculation in the app.</>
-          : <>Referencen går fra <strong>Shop.Tests</strong> til <strong>Shop</strong>. Testen kalder dermed appens egen beregning.</>}</p>
-      </>,
+      section: t('Føj NUnit til appen', 'Add NUnit to the app'), time: '5–8 min.',
+      title: t('Testprojektet peger på appen', 'The test project references the app'),
+      content: <>{p('Åbn solutionmappen med Shop.sln og det eksisterende Shop-projekt. Kør fra denne mappe med .NET 10 SDK.', 'Open the solution folder containing Shop.sln and the existing Shop project. Run these commands there with the .NET 10 SDK.')}{code(setupCommands, 'bash')}</>,
     },
     {
-      title: text('Én test, tre trin', 'One test, three steps'),
-      section: text('Den første test', 'The first test'),
-      time: '7–9 min.',
-      content: <dl className="order-slide-steps">
-        <div><dt>Arrange</dt><dd>{text('Læg to varer à 100 kr. på en ny ordre.', 'Add two items at DKK 100 each to a new order.')}</dd></div>
-        <div><dt>Act</dt><dd>{text('Beregn ordrens total med klubrabatten.', 'Calculate the order total with the club discount.')}</dd></div>
-        <div><dt>Assert</dt><dd>{text('Sammenlign med 180 kr. Beløbet kommer fra forretningsreglen.', 'Compare the result with DKK 180. The business rule gives us that expected value.')}</dd></div>
-      </dl>,
+      section: t('Føj NUnit til appen', 'Add NUnit to the app'), time: '8–10 min.',
+      title: t('Hvad kalder testen egentlig?', 'What exactly does the test call?'),
+      content: <Steps rows={[
+        ['Arrange', t('Opret en Order i hukommelsen. Dens liste over ordrelinjer er tom.', 'Create an Order in memory. Its list of order lines is empty.')],
+        ['Act', t('Kald den offentlige Submit()-metode, som appen bruger.', 'Call the public Submit() method that the app uses.')],
+        ['Assert', t('Fang undtagelsen og læs status. Tilsammen viser de, at afvisningen ikke indsendte ordren.', 'Capture the exception and read the status. Together they show the rejected order was never submitted.')],
+      ]} />,
     },
     {
-      title: text('Giv fejlen en test', 'Write a test for the bug'),
-      section: text('Den første test', 'The first test'),
-      time: '9–12 min.',
-      content: <>
-        <CodeBlock language="csharp">{firstTest}</CodeBlock>
-        <p>{text(
-          'Navnet fortæller, hvilket køb der gik galt, når testen bliver rød.',
-          'When the test fails, its name tells you which purchase went wrong.',
-        )}</p>
-      </>,
+      section: t('Føj NUnit til appen', 'Add NUnit to the app'), time: '10–13 min.',
+      title: t('Skriv den første test', 'Write the first test'),
+      content: <>{code('[Test]\npublic void Submit_EmptyOrder_RejectsAndStaysDraft()\n{\n    var order = new Order();\n    Assert.Throws<InvalidOperationException>(\n        () => order.Submit());\n    Assert.That(order.Status, Is.EqualTo(OrderStatus.Draft));\n}')}{p('Testfilen bruger NUnit.Framework og Shop. NUnit kalder koden inde i lambdaen, mens den holder øje med undtagelsen.', 'The test file imports NUnit.Framework and Shop. NUnit invokes the lambda while watching for the exception.')}</>,
     },
     {
-      title: text('Læs den røde test', 'Read the failing test'),
-      section: text('Fejl og rettelse', 'Finding and fixing the bug'),
-      time: '12–14 min.',
-      content: <>
-        <p>{english
-          ? <>Run <code>{runAllCommand}</code>. NUnit reports the following failure.</>
-          : <>Kør <code>{runAllCommand}</code>. Her er fejlbeskeden fra NUnit.</>}</p>
-        <pre className="order-slide-output" data-result="fail"><code>{`Assert.That(total, Is.EqualTo(180m))\n${failure}`}</code></pre>
-        <p>{text(
-          '190 kr. svarer til 90 kr. for den første bog og fuld pris for den anden. Undersøg, hvor rabatten anvendes.',
-          'DKK 190 is DKK 90 for the first book plus full price for the second. Look for where the discount is applied.',
-        )}</p>
-      </>,
+      section: t('Føj NUnit til appen', 'Add NUnit to the app'), time: '13–15 min.',
+      title: t('Kør først kun den nye test', 'Run just the new test first'),
+      content: <>{code('dotnet test Shop.sln --filter Name~Submit_EmptyOrder', 'bash')}{p('Læs testnavn og resultat i terminalen. Hvis ingen tests blev fundet, så kontrollér navn, filter og at testprojektet ligger i solutionen.', 'Read the test name and result in the terminal. If no tests were found, check the name, filter and whether the test project is in the solution.')}</>,
     },
     {
-      title: text('Giv rabat på hele kurven', 'Apply the discount to the whole cart'),
-      section: text('Fejl og rettelse', 'Finding and fixing the bug'),
-      time: '14–17 min.',
-      content: <>
-        <CodeBlock language="csharp">{`public decimal Total(IDiscountPolicy policy)
-{
-    var subtotal = _lines.Sum(line =>
-        line.UnitPrice * line.Quantity);
-    return policy.Apply(subtotal);
-}`}</CodeBlock>
-        <p>{text(
-          'Summér først alle enheder. Giv derefter rabat én gang på de 200 kr.',
-          'Add up all the items first. Then apply the discount once to the DKK 200 subtotal.',
-        )}</p>
-        <p className="order-slide-verdict"><code>Passed!</code>{' '}{text('Klubtesten består nu med den samme forventning på 180 kr.', 'The club discount test now passes with the same expected price of DKK 180.')}</p>
-      </>,
+      section: t('Afvist og accepteret', 'Rejected and accepted'), time: '15–17 min.',
+      title: t('Knyt hver assertion til metoden', 'Match each assertion to the method'),
+      content: <div className="order-slide-pair">
+        <div><h3>{t('Vagten i Order.Submit()', 'Guard in Order.Submit()')}</h3>{code('if (_lines.Count == 0)\n    throw new InvalidOperationException(\n        "An empty order cannot be submitted.");')}</div>
+        <div><h3>NUnit</h3>{code('Assert.Throws<InvalidOperationException>(\n    () => order.Submit());\nAssert.That(order.Status,\n    Is.EqualTo(OrderStatus.Draft));')}</div>
+      </div>,
     },
     {
-      title: text('Samme ordre, to rabatregler', 'One order, two discount policies'),
-      section: text('Polymorfi', 'Polymorphism'),
-      time: '17–20 min.',
-      content: <>
-        <p>{english
-          ? <><code>Order.Total</code> takes an <code>IDiscountPolicy</code>. Both policies implement the same contract and can be used on the same order.</>
-          : <><code>Order.Total</code> tager en <code>IDiscountPolicy</code>. Begge regler har samme kontrakt og kan bruges på den samme ordre.</>}</p>
-        <CodeBlock language="csharp">{`public interface IDiscountPolicy
-{
-    decimal Apply(decimal subtotal);
-}`}</CodeBlock>
-        <dl className="order-slide-values order-slide-values--compact">
-          <div><dt><code>NoDiscount</code> {text('beholder subtotalen', 'keeps the subtotal')}</dt><dd>{text('200 kr.', 'DKK 200')}</dd></div>
-          <div><dt><code>ClubDiscount</code> {text('ganger med 0,90', 'multiplies by 0.90')}</dt><dd>{text('180 kr.', 'DKK 180')}</dd></div>
-        </dl>
-      </>,
+      section: t('Afvist og accepteret', 'Rejected and accepted'), time: '17–20 min.',
+      title: t('Hvilken fejl opdager testen?', 'Which defect does the test catch?'),
+      content: <>{p('Fjern kontrollen for tomme ordrer i en lokal kopi. Ved genkørsel viser NUnit denne fejl fra testen af den tomme ordre.', 'Remove the empty-order guard in a local copy. On rerun NUnit reports this failure from the empty-order test.')}
+        <pre className="order-slide-output" data-result="fail"><code>{'Failed Submit_EmptyOrder_RejectsAndStaysDraft\nExpected: <System.InvalidOperationException>\nBut was:  null'}</code></pre>
+        {p('Uden kontrollen returnerer metoden normalt. Gendan kontrollen og gentag. Begge Submit-tests består igen.', 'Without the guard the method returns normally. Restore the guard and repeat. Both Submit tests pass again.')}</>,
     },
     {
-      title: text('Test prisen kunden får', 'Test the price the customer pays'),
-      section: text('Polymorfi', 'Polymorphism'),
-      time: '20–22 min.',
-      content: <>
-        <CodeBlock language="csharp">{`var order = new Order();
-order.AddLine(unitPrice: 100m, quantity: 2);
-
-Assert.That(order.Total(new NoDiscount()), Is.EqualTo(200m));
-Assert.That(order.Total(new ClubDiscount()), Is.EqualTo(180m));`}</CodeBlock>
-        <p>{text(
-          'De to forventninger vises sammen her. I testprojektet har hver regel sin egen navngivne test. Begge bruger de rigtige domæneobjekter.',
-          'These two assertions are shown together here. In the test project each policy has its own named test. Both use the real domain objects.',
-        )}</p>
-      </>,
+      section: t('Afvist og accepteret', 'Rejected and accepted'), time: '20–22 min.',
+      title: t('Én billetlinje kan indsendes', 'One ticket line can be submitted'),
+      content: <>{code(accepted)}{p('Kun starttilstanden er ændret. Her forventer vi, at kaldet gennemføres og status bliver Submitted.', 'Only the initial state changed. Here we expect the call to complete and status to become Submitted.')}</>,
     },
     {
-      title: text('Lad ordren håndhæve reglen', 'Let the order enforce the rule'),
-      section: text('Indkapsling med Order.Submit()', 'Encapsulation with Order.Submit()'),
-      time: '22–24 min.',
-      content: <>
-        <CodeBlock language="csharp">{`public void Submit()
-{
-    if (_lines.Count == 0)
-        throw new InvalidOperationException(
-            "An empty order cannot be submitted.");
-
-    Status = OrderStatus.Submitted;
-}`}</CodeBlock>
-        <p>{english
-          ? <>The order starts as <code>Draft</code>. Its private setter means the API must call <code>Submit()</code> to submit it.</>
-          : <>Ordren starter som <code>Draft</code>. En privat setter betyder, at API’et skal gå gennem <code>Submit()</code> for at indsende den.</>}</p>
-      </>,
+      section: t('Afvist og accepteret', 'Rejected and accepted'), time: '22–25 min.',
+      title: t('Hvorfor er begge tests nødvendige?', 'Why do we need both tests?'),
+      content: <><Steps rows={[
+        [t('Accepterer altid', 'Always accepts'), t('Testen med én billet bliver grøn. Testen af den tomme ordre opdager, at afvisningen mangler.', 'The single-ticket test passes. The empty-order test detects the missing rejection.')],
+        [t('Afviser altid', 'Always rejects'), t('Testen af den tomme ordre kan blive grøn. Testen med én billet afslører, at ingen kan gennemføre købet.', 'The empty-order test can pass. The single-ticket test reveals that nobody can complete a purchase.')],
+      ]} />{code('dotnet test Shop.sln --filter Name~Submit_', 'bash')}</>,
     },
     {
-      title: text('En tom ordre forbliver en kladde', 'An empty order stays a draft'),
-      section: text('Indkapsling med Order.Submit()', 'Encapsulation with Order.Submit()'),
-      time: '24–26 min.',
-      content: <>
-        <CodeBlock language="csharp">{`var order = new Order();
-
-Assert.Throws<InvalidOperationException>(
-    () => order.Submit());
-Assert.That(order.Status, Is.EqualTo(OrderStatus.Draft));`}</CodeBlock>
-        <p>{text(
-          'Den første forventning fanger afvisningen. Den anden ville fange en fejl, hvor ordren skifter status, før den kaster en exception.',
-          'The first assertion checks that the order was rejected. The second catches a bug where the order changes status before throwing the exception.',
-        )}</p>
-      </>,
+      section: t('Overfør til eget projekt', 'Apply it to your project'), time: '25–27 min.',
+      title: t('Sæt en anden regel under test', 'Test a different domain rule'),
+      content: <>{p('I projektets separate rabateksempel koster to testvarer 100 kr. hver. En rabatpolitik kan udskiftes uden at ændre Order. Det samme mønster kan bruges til en studierabat.', 'In the project’s separate discount example, two test items each cost DKK 100. A discount policy can be exchanged without changing Order. The same pattern could support a student discount.')}{code('order.AddLine(unitPrice: 100m, quantity: 2);\n\nAssert.That(order.Total(new NoDiscount()), Is.EqualTo(200m));\nAssert.That(order.Total(new ClubDiscount()), Is.EqualTo(180m));')}</>,
     },
     {
-      title: text('En ordre med varer kan indsendes', 'An order with items can be submitted'),
-      section: text('Indkapsling med Order.Submit()', 'Encapsulation with Order.Submit()'),
-      time: '26–28 min.',
-      content: <>
-        <CodeBlock language="csharp">{`var order = new Order();
-order.AddLine(unitPrice: 100m, quantity: 1);
-
-order.Submit();
-
-Assert.That(order.Status, Is.EqualTo(OrderStatus.Submitted));`}</CodeBlock>
-        <p>{english
-          ? <>If <code>Submit()</code> always rejects an order, the empty-order test still passes. This test catches that bug.</>
-          : <>Hvis <code>Submit()</code> altid afviser, består testen af den tomme ordre stadig. Denne test afslører fejlen.</>}</p>
-      </>,
+      section: t('Overfør til eget projekt', 'Apply it to your project'), time: '27–29 min.',
+      title: t('Hvor slutter denne unit test?', 'Where does this unit test stop?'),
+      content: <Steps rows={[
+        ['Order.Submit()', t('Vi ved, om en kladde må skifte til Submitted. Testen læser tilstanden direkte fra objektet.', 'We know whether a draft may move to Submitted. The test reads state directly from the object.')],
+        ['EF Core', t('For at bevise, at ændringen blev gemt, skal en integrationstest genlæse ordren i en frisk kontekst.', 'To prove the change was saved, an integration test must reread the order in a fresh context.')],
+        ['Blazor', t('Om gæsten kan finde kvitteringen, kræver en prøve med den faktiske brugerflade.', 'Whether a guest can find the receipt needs a trial with the actual interface.')],
+      ]} />,
     },
     {
-      title: text('Hvilken regel vil I teste først?', 'Which rule will you test first?'),
-      section: text('Tilbage i jeres egen app', 'Back in your own app'),
-      time: '28–30 min.',
-      content: <>
-        <p>{text(
-          'Find en fejl, I tidligere har rettet i en service. Skriv input og forventet resultat ned, opret testprojektet, og kald servicens offentlige metode.',
-          'Pick a bug you have fixed in a service. Write down the input and expected result, create the test project and call the public method on the service.',
-        )}</p>
-        <dl className="order-slide-steps">
-          <div><dt>Unit test</dt><dd>{text('Fik kunden den rigtige pris? Blev ordren indsendt efter reglerne?', 'Did the customer get the right price? Did the order follow the submission rules?')}</dd></div>
-          <div><dt>{text('Integrationstest', 'Integration test')}</dt><dd>{text('Kan API’et gemme ordren med EF Core og læse den rigtige pris og status tilbage fra PostgreSQL?', 'Can the API save the order with EF Core and read the correct price and status back from PostgreSQL?')}</dd></div>
-        </dl>
-      </>,
+      section: t('Overfør til eget projekt', 'Apply it to your project'), time: '29–30 min.',
+      title: t('Hvilken metode vil I begynde med?', 'Which method would you start with?'),
+      content: <>{p('Vælg en offentlig metode, der før har givet problemer. Find én gyldig starttilstand og én, der skal afvises. Angiv resultatet, som resten af appen kan se.', 'Choose a public method that has caused trouble before. Find one valid starting state and one that should be rejected. State the outcome the rest of the app can observe.')}{code(rejectEmptyOrder)}</>,
     },
   ]
 }

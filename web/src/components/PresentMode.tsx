@@ -17,12 +17,14 @@ export type LessonSlide = {
   content: ReactNode
   section?: string
   time?: string
+  retain?: boolean
 }
 
 export type LinkedPresentation = {
   slides: readonly LessonSlide[]
   lang: Lang
   onClose: () => void
+  id?: string
 }
 
 type PresentModeProps = {
@@ -113,7 +115,7 @@ export default function PresentMode({ contentRef, slides, linkedPresentation }: 
       </button>
       {deck.length > 0 && (
         <SlideDialog
-          key={linkedPresentation?.lang ?? 'manual'}
+          key={linkedPresentation ? `${linkedPresentation.lang}/${linkedPresentation.id ?? ''}` : 'manual'}
           deck={deck}
           lang={linkedPresentation?.lang ?? lang}
           onClose={linkedPresentation?.onClose ?? closeManual}
@@ -208,14 +210,14 @@ function SlideDialog({ deck, lang, onClose, triggerRef }: SlideDialogProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Image lightbox owns Escape / zoom / F while open
-      if (lightbox || document.querySelector('[data-image-lightbox]') || e.altKey || e.ctrlKey || e.metaKey) return
-      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (lightbox || document.querySelector('[data-image-lightbox]') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
 
       if (e.key === 'Escape') {
         e.preventDefault()
         close()
         return
       }
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"], [role="slider"], [role="tablist"]')) return
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
         if (e.key === ' ' && e.target instanceof Element && e.target.closest('button, a')) return
         e.preventDefault()
@@ -324,19 +326,25 @@ function SlideDialog({ deck, lang, onClose, triggerRef }: SlideDialogProps) {
                 </div>
               </div>
 
-              <div className="present-mode__stage" key={index}>
-                {curated ? (
-                  <article className="present-mode__slide present-mode__card">
-                    <h2 id={titleId}>{slide.title}</h2>
-                    <div className="present-mode__content prose">{slide.content}</div>
-                  </article>
-                ) : (
-                  <div
-                    className="present-mode__slide prose lesson"
-                    dangerouslySetInnerHTML={{ __html: slide.html }}
-                  />
-                )}
-              </div>
+              {deck.map((item, position) => {
+                const active = position === index
+                if (!active && !('retain' in item && item.retain)) return null
+                return (
+                  <div className="present-mode__stage" key={position} hidden={!active}>
+                    {'content' in item ? (
+                      <article className="present-mode__slide present-mode__card">
+                        <h2 id={active ? titleId : undefined}>{item.title}</h2>
+                        <div className="present-mode__content prose">{item.content}</div>
+                      </article>
+                    ) : (
+                      <div
+                        className="present-mode__slide prose lesson"
+                        dangerouslySetInnerHTML={{ __html: item.html }}
+                      />
+                    )}
+                  </div>
+                )
+              })}
 
               <p className="present-mode__hint">{t(lang, 'presentHint')}</p>
 

@@ -1,0 +1,23 @@
+meta {
+  name: Alma confirms her purchase
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/runs/{{runId}}/reservations/{{reservationId}}/confirm
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("Alma confirms her purchase", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().reservationId).to.equal(bru.getVar("reservationId"));
+    expect(res.getBody().status).to.equal("confirmed");
+  });
+}

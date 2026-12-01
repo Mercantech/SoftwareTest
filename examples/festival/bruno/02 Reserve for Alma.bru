@@ -1,0 +1,29 @@
+meta {
+  name: Alma reserves the last ticket
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/runs/{{runId}}/reservations
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+script:post-response {
+  bru.setVar("reservationId", res.getBody().reservationId);
+}
+
+tests {
+  test("Alma reserves the last ticket", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().reservationId).to.be.a("string");
+    expect(res.getBody().guest).to.equal("Alma");
+    expect(res.getBody().status).to.equal("reserved");
+    expect(res.getBody().available).to.equal(0);
+  });
+}

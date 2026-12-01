@@ -1,0 +1,27 @@
+meta {
+  name: Alma receives her receipt
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/runs/{{runId}}/reservations/{{reservationId}}/receipt
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("Alma receives her receipt", function () {
+    expect(res.getStatus()).to.equal(200);
+    const receipt = res.getBody();
+    expect(receipt.reservationId).to.equal(bru.getVar("reservationId"));
+    expect(receipt.guest).to.equal("Alma");
+    expect(receipt.quantity).to.equal(1);
+    expect(receipt.amount).to.equal(350);
+    expect(receipt.currency).to.equal("DKK");
+  });
+}
