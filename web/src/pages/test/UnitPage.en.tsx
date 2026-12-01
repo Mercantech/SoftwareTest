@@ -1,12 +1,10 @@
 import LessonLayout from '../../components/LessonLayout'
-import type { UnitLessonPresentationProps } from './UnitPage'
 import Callout from '../../components/Callout'
 import CodeBlock from '../../components/CodeBlock'
 import MermaidDiagram from '../../components/MermaidDiagram'
 import Figure from '../../components/Figure'
 import Split from '../../components/Split'
 import UnitOrderLessonEn from './UnitOrderLesson.en'
-import { FestivalReading } from '../../festival/FestivalCourseContent'
 import { constraintExamples, partnerExerciseCommands, zeroQuantityTest } from './unitOrderExamples'
 
 const strategyChart = `
@@ -35,17 +33,9 @@ flowchart LR
   Refactor --> Red
 `
 
-export default function UnitPageEn({ slides, linkedPresentation, presentationLinks }: UnitLessonPresentationProps) {
-
+export default function UnitPageEn() {
   return (
-    <LessonLayout module="test" slides={slides} linkedPresentation={linkedPresentation}>
-      <h1>Your first unit test in a C# app</h1>
-      <p>
-        Add NUnit to an existing solution and test what happens when a guest submits a ticket
-        order. Select <strong>Present</strong> to show the 30-minute presentation.
-      </p>
-      {presentationLinks}
-      <FestivalReading slug="unit" lang="en" embedded />
+    <LessonLayout module="test">
       <nav aria-label="Lesson shortcuts">
         <p>
           <a href="#foerste-test">Extend the example with pricing</a>{' · '}

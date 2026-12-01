@@ -4,6 +4,7 @@ import type { Lang } from '../i18n/LanguageContext'
 import { getObjectiveByPath } from '../data/objectives'
 import { getModuleNav } from '../data/lessons'
 import { FestivalDemo } from './FestivalDemo'
+import FestivalPresenter from './FestivalPresenter'
 import { FestivalLabActivity } from './FestivalLabActivity'
 import { isReadingSlug, readingMaterial, type ReadingSlug } from './readingMaterial'
 import './festivalReading.css'
@@ -23,7 +24,7 @@ const brandAssets: Partial<Record<ReadingSlug, [string, string]>> = {
   'bruno-e2e': ['Bruno', '/images/brands/bruno.png'],
 }
 
-export function FestivalReading({ slug, lang, embedded = false }: { slug: ReadingSlug; lang: Lang; embedded?: boolean }) {
+function FestivalReading({ slug, lang }: { slug: ReadingSlug; lang: Lang }) {
   const da = lang === 'da'
   const page = readingMaterial[slug]
   const objective = getObjectiveByPath('/test/' + slug)
@@ -34,24 +35,28 @@ export function FestivalReading({ slug, lang, embedded = false }: { slug: Readin
     ? (da ? 'Alma og Noah ser på hver deres telefon ved festivalens salgsstart.' : 'Alma and Noah look at their phones as festival ticket sales open.')
     : (da ? 'En festivalgæst viser sin telefon ved indgangen.' : 'A festival guest shows a phone at the entrance.')
   const brand = brandAssets[slug]
-  const Heading = embedded ? 'h2' : 'h1'
   return (
     <div className="festival-reading">
       <header className={image ? 'festival-reading__intro festival-reading__intro--photo' : 'festival-reading__intro'}>
-        <div>
-          <Heading>{page.title[lang]}</Heading>
+        <div className="festival-reading__copy">
+          <h1>{page.title[lang]}</h1>
           <p>{page.lead[lang]}</p>
+          <div className="festival-reading__actions">
+            <FestivalPresenter />
+            {image && <a className="festival-reading__skip" href="#billetdemo">
+              {da ? 'Prøv billetdemoen' : 'Try the ticket demo'}
+              <span aria-hidden="true">↓</span>
+            </a>}
+          </div>
         </div>
-        {image && <figure><img src={image} alt={alt} width="1536" height="1024" /><figcaption>{slug === 'oversigt'
-          ? (da ? 'Begge gæster kan have set “1 tilbage”, før den første fik reserveret.' : 'Both guests may have seen “1 left” before the first reservation succeeded.')
-          : (da ? 'Ved indgangen skal gæsten kunne finde sin gyldige kvittering.' : 'At the gate the guest needs to find a valid receipt.')}</figcaption></figure>}
+        {image && <img className="festival-reading__photo" src={image} alt={alt} width="1280" height="720" />}
         {brand && <img className="festival-reading__brand" src={brand[1]} alt={brand[0]} />}
       </header>
-      {slug === 'oversigt' && <FestivalDemo lang={lang} sessionKey="reading-oversigt" />}
+      {slug === 'oversigt' && <FestivalDemo id="billetdemo" lang={lang} sessionKey="reading-oversigt" />}
       <h2>{page.concept[lang]}</h2>
       {page.explanation.map(paragraph => <p key={paragraph.en}>{paragraph[lang]}</p>)}
       <FestivalLabActivity slug={slug} lang={lang} />
-      {slug === 'ux' && <FestivalDemo lang={lang} sessionKey="reading-ux" />}
+      {slug === 'ux' && <FestivalDemo id="billetdemo" lang={lang} sessionKey="reading-ux" />}
       <section className="festival-reading__exercise">
         <h2>{page.task[lang]}</h2>
         <ol>{page.activity.map(item => <li key={item.en}>{item[lang]}</li>)}</ol>
@@ -65,7 +70,7 @@ export function FestivalReading({ slug, lang, embedded = false }: { slug: Readin
       {sources[slug] && <p className="festival-reading__sources">{da ? 'Læs videre hos ' : 'Further reading from '}
         {sources[slug].map(({ name, url }, index) => <span key={url}>{index > 0 && ', '}<a href={url}>{name}</a></span>)}.
       </p>}
-      {!embedded && next && <p className="festival-reading__next">{da ? 'Næste lektion' : 'Next lesson'} · <Link to={next.path}>{next.label[lang]}</Link></p>}
+      {slug !== 'unit' && next && <p className="festival-reading__next">{da ? 'Næste lektion' : 'Next lesson'} · <Link to={next.path}>{next.label[lang]}</Link></p>}
     </div>
   )
 }
@@ -105,7 +110,7 @@ export function FestivalCourseContent({ slug, lang, children }: { slug: string; 
   if (!isReadingSlug(slug)) return <>{children}</>
   return <>
     <FestivalReading slug={slug} lang={lang} />
-    <ReferenceReading key={slug} slug={slug} lang={lang}>{children}</ReferenceReading>
+    {slug === 'unit' ? children : <ReferenceReading key={slug} slug={slug} lang={lang}>{children}</ReferenceReading>}
   </>
 }
 

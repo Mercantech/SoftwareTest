@@ -36,6 +36,41 @@
 .festival-demo__status { color: var(--accent); font-weight: 600; }
 .festival-demo__ticket { font-size: 1em; color: var(--text); }
 .festival-demo footer { justify-content: flex-end; padding-block: .4rem; }
+.festival-reading .festival-demo {
+  border-color: var(--border);
+  border-radius: .65rem;
+  margin-bottom: 2rem;
+  position: relative;
+}
+.festival-reading .festival-demo__head {
+  padding: .95rem clamp(.8rem, 2.2vw, 1.4rem);
+  background: var(--bg-elevated);
+}
+.festival-reading .festival-demo__head strong {
+  font: 650 1.3rem/1.2 var(--font-body);
+}
+.festival-reading .festival-demo__stock {
+  color: var(--text);
+  background: var(--warn-soft);
+  border: 1px dashed var(--warn-border);
+  font-variant-numeric: tabular-nums;
+}
+.festival-reading .festival-demo__guest { padding: .95rem clamp(.8rem, 2.2vw, 1.4rem); }
+.festival-reading .festival-demo__guest > strong { font: 650 1.13rem/1.2 var(--font-body); }
+.festival-reading .festival-demo__guest p { color: var(--text-muted); }
+.festival-reading .festival-demo__actions button {
+  color: var(--text);
+  background: var(--accent-soft-2);
+  border-color: var(--accent-border);
+}
+.festival-reading .festival-demo__actions button.festival-demo__sub { background: transparent; border-color: var(--border); }
+.festival-reading .festival-demo__actions button:hover { border-color: var(--accent); }
+.festival-reading .festival-demo__trace { padding: .85rem clamp(.8rem, 2.2vw, 1.4rem); }
+.festival-reading .festival-demo__trace samp { color: var(--text-muted); }
+.festival-reading .festival-demo__status { font-weight: 600; }
+.festival-reading .festival-demo__status[data-refused] { color: var(--accent-2); }
+.festival-reading .festival-demo footer { border-top: 1px solid var(--border); }
+.festival-reading .festival-demo__reset { padding: .25em .6em; color: var(--text-muted); font-weight: 500; border-color: transparent; }
 .present-mode .festival-demo { max-width: 62rem; font-size: clamp(1rem, 1.5vw, 1.4rem); }
 @media (max-width: 480px) {
   .festival-demo__guest { padding: .65rem; }

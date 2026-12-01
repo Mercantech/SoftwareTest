@@ -44,7 +44,7 @@ function exchange(state: State) {
   return { method, path, status: 200, body: { reservationId, guest: call.guest, quantity: 1, amount: price, currency: 'DKK' } }
 }
 
-export function FestivalDemo({ lang, sessionKey }: { lang: Lang; sessionKey?: string }) {
+export function FestivalDemo({ lang, sessionKey, id }: { lang: Lang; sessionKey?: string; id?: string }) {
   const da = lang === 'da'
   const key = sessionKey && 'festival-demo-v1/' + sessionKey
   const [state, setState] = useState<State>(() => {
@@ -72,11 +72,11 @@ export function FestivalDemo({ lang, sessionKey }: { lang: Lang; sessionKey?: st
   const response = exchange(state)
   const receiptShown = response.status === 200 && state.last?.action === 'receipt'
   return (
-    <section className="festival-demo" aria-label={da ? 'Billetdemo' : 'Ticket demo'} lang={lang}>
+    <section className="festival-demo" id={id} tabIndex={id ? -1 : undefined} aria-label={da ? 'Billetdemo' : 'Ticket demo'} lang={lang}>
       <header className="festival-demo__head">
         <div>
           <strong>{da ? 'Festivalens billetluge' : 'Festival ticket office'}</strong>
-          <small>{da ? 'Browsersimulation · 350 kr. pr. billet' : 'Browser simulation · DKK 350 per ticket'}</small>
+          <small>{da ? 'Simuleret billetsalg · 350 kr. pr. billet' : 'Simulated ticket sale · DKK 350 per ticket'}</small>
         </div>
         <output className="festival-demo__stock">{state.owner ? '0' : '1'} {da ? 'tilbage' : 'left'}</output>
       </header>
@@ -102,7 +102,7 @@ export function FestivalDemo({ lang, sessionKey }: { lang: Lang; sessionKey?: st
       </div>
       <div className="festival-demo__trace" aria-live="polite" aria-atomic="true">
         <div className="festival-demo__request">
-          <span className="festival-demo__status">HTTP {response.status}</span>
+          <span className="festival-demo__status" data-refused={response.status >= 400 || undefined}>HTTP {response.status}</span>
           <code title={response.path}>{response.method} {response.path.replace(runId, '{runId}').replace(reservationId, '{reservationId}')}</code>
           {state.last && <small>X-Guest: {state.last.guest}</small>}
         </div>

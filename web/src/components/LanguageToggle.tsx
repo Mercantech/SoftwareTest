@@ -8,7 +8,8 @@ export default function LanguageToggle() {
     <div className="lang-toggle" role="group" aria-label={t(lang, 'langToggleAria')}>
       <button
         type="button"
-        className={lang === 'da' ? 'active' : undefined}
+        lang="da"
+        title="Dansk"
         aria-pressed={lang === 'da'}
         onClick={() => setLang('da')}
       >
@@ -16,7 +17,8 @@ export default function LanguageToggle() {
       </button>
       <button
         type="button"
-        className={lang === 'en' ? 'active' : undefined}
+        lang="en"
+        title="English"
         aria-pressed={lang === 'en'}
         onClick={() => setLang('en')}
       >

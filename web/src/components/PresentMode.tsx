@@ -20,17 +20,8 @@ export type LessonSlide = {
   retain?: boolean
 }
 
-export type LinkedPresentation = {
-  slides: readonly LessonSlide[]
-  lang: Lang
-  onClose: () => void
-  id?: string
-}
-
 type PresentModeProps = {
   contentRef: RefObject<HTMLElement | null>
-  slides?: readonly LessonSlide[]
-  linkedPresentation?: LinkedPresentation
 }
 
 type ArticleSlide = {
@@ -92,20 +83,15 @@ function imageFromClickTarget(target: EventTarget | null): LightboxImage | null 
   }
 }
 
-export default function PresentMode({ contentRef, slides, linkedPresentation }: PresentModeProps) {
+export default function PresentMode({ contentRef }: PresentModeProps) {
   const { lang } = useLanguage()
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const [manualDeck, setManualDeck] = useState<readonly (LessonSlide | ArticleSlide)[]>([])
-  const deck = linkedPresentation?.slides ?? manualDeck
-  const closeManual = useCallback(() => setManualDeck([]), [])
-  const isLinked = Boolean(linkedPresentation)
-
-  // Forward can enter a shared presentation while a manually opened deck is still active.
-  if (isLinked && manualDeck.length > 0) setManualDeck([])
+  const [deck, setDeck] = useState<readonly ArticleSlide[]>([])
+  const close = useCallback(() => setDeck([]), [])
 
   function openPresent() {
     const root = contentRef.current
-    if (root) setManualDeck(slides?.length ? slides : buildSlides(root))
+    if (root) setDeck(buildSlides(root))
   }
 
   return (
@@ -115,10 +101,9 @@ export default function PresentMode({ contentRef, slides, linkedPresentation }: 
       </button>
       {deck.length > 0 && (
         <SlideDialog
-          key={linkedPresentation ? `${linkedPresentation.lang}/${linkedPresentation.id ?? ''}` : 'manual'}
           deck={deck}
-          lang={linkedPresentation?.lang ?? lang}
-          onClose={linkedPresentation?.onClose ?? closeManual}
+          lang={lang}
+          onClose={close}
           triggerRef={triggerRef}
         />
       )}
@@ -130,10 +115,10 @@ type SlideDialogProps = {
   deck: readonly (LessonSlide | ArticleSlide)[]
   lang: Lang
   onClose: () => void
-  triggerRef: RefObject<HTMLButtonElement | null>
+  triggerRef: RefObject<HTMLElement | null>
 }
 
-function SlideDialog({ deck, lang, onClose, triggerRef }: SlideDialogProps) {
+export function SlideDialog({ deck, lang, onClose, triggerRef }: SlideDialogProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)

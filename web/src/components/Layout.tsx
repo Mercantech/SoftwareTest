@@ -1,11 +1,13 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useTheme } from '../i18n/ThemeContext'
 import { t } from '../i18n/ui'
 import LanguageToggle from './LanguageToggle'
 import ThemeToggle from './ThemeToggle'
 
 export default function Layout() {
   const { lang } = useLanguage()
+  const { theme } = useTheme()
   const { pathname } = useLocation()
 
   const navItems = [
@@ -20,7 +22,7 @@ export default function Layout() {
       <header className="site-header">
         <div className="site-header__inner">
           <Link to="/" className="site-logo">
-            <strong>Mercantec</strong>
+            <img src={theme === 'light' ? '/images/brands/mercantec-logo-blue.svg' : '/images/brands/mercantec-logo.svg'} width="197" height="56" alt="Mercantec" />
             <small>{lang === 'da' ? 'Test & sikkerhed' : 'Test & security'}</small>
           </Link>
           <div className="site-header__right">
