@@ -4,6 +4,8 @@ import CodeBlock from '../../components/CodeBlock'
 import MermaidDiagram from '../../components/MermaidDiagram'
 import Figure from '../../components/Figure'
 import Split from '../../components/Split'
+import UnitOrderLessonDa from './UnitOrderLesson.da'
+import { unitOrderSlides } from './unitOrderSlides'
 
 const strategyChart = `
 flowchart LR
@@ -34,10 +36,25 @@ flowchart LR
 export default function UnitPageDa() {
 
   return (
-    <LessonLayout module="test">
-      <h1>Unit testing</h1>
+    <LessonLayout module="test" slides={unitOrderSlides}>
+      <h1>Din første unit test i en C#-app</h1>
+      <p>
+        Føj et NUnit-projekt til en eksisterende app, fang en fejl i prisen på en ordre,
+        og test hvad der sker, når kunden gennemfører købet. Vælg <strong>Presenter</strong>{' '}
+        for at vise det 30 minutter lange oplæg på storskærm.
+      </p>
+      <nav aria-label="Genveje i lektionen">
+        <p>
+          <a href="#foerste-test">Opsætning og første test</a>{' · '}
+          <a href="#rabatregler">Rabatregler</a>{' · '}
+          <a href="#order-submit">Order.Submit()</a>{' · '}
+          <a href="#ordre-kildekode">Kildekode</a>{' · '}
+          <a href="#fordybelse">Fordybelse</a>
+        </p>
+      </nav>
+      <UnitOrderLessonDa />
 
-      <h2>Læringsmål</h2>
+      <h2 id="fordybelse">Fordybelse i testdesign</h2>
       <Split
         media={
           <Figure
@@ -49,8 +66,8 @@ export default function UnitPageDa() {
         }
       >
         <p>
-          Efter denne lektion (Dag 26) skal du kunne tre ting. De er bevidst formuleret som handlinger –
-          du skal kunne <em>gøre</em> dem, ikke bare genkende dem:
+          Når dit projekt har sin første test, kan du begynde at vurdere kvaliteten af de
+          næste. Brug afsnittene herunder til tre faglige mål.
         </p>
         <ul>
           <li>
@@ -62,8 +79,8 @@ export default function UnitPageDa() {
             <strong>Moq</strong> til at erstatte afhængigheder bag interfaces.
           </li>
           <li>
-            Vurdere kode skrevet af andre: Er den testbar? Hvilke tests mangler? Kan du skrive dem
-            uden at ændre produktionskoden mere end højst nødvendigt?
+            Vurdere hvilke dele af andres kode du kan teste direkte, og hvilke der har brug
+            for en tydeligere grænse til databasen eller andre eksterne systemer.
           </li>
         </ul>
       </Split>
@@ -136,80 +153,35 @@ export default function UnitPageDa() {
         bivirkninger (mail, database, netværk, tid).
       </p>
 
-      <h2>AAA-mønsteret: Arrange – Act – Assert</h2>
+      <h2>AAA og test af grænseværdier</h2>
       <p>
-        Næsten alle gode unit-tests har samme tredelte form. <strong>Arrange</strong> opsætter det,
-        der skal testes (objekter, testdata, mocks). <strong>Act</strong> kalder præcis den ene
-        operation, du vil teste. <strong>Assert</strong> kontrollerer resultatet. Hold de tre
-        blokke adskilt med en tom linje, og lad Act være <em>én linje</em> – hvis du skal bruge
-        flere, er enheden sandsynligvis for stor, eller API'et for ubekvemt.
+        Ordren har også en grænseværdi. En linje skal have mindst én enhed.
+        Testen af en gyldig <code>Submit()</code> dækker tilfældet med netop én.
+        En femte test kan undersøge nul. Når det forventede resultat er en exception,
+        samles Act og Assert omkring det kald, der skal afvises.
       </p>
-      <CodeBlock language="csharp">{`using NUnit.Framework;
-
-namespace Shop.Tests;
-
-public class PriceCalculatorTests
+      <CodeBlock language="csharp">{`[Test]
+public void AddLine_ZeroQuantity_ThrowsArgumentOutOfRangeException()
 {
-    [Test]
-    public void ApplyDiscount_TenPercent_ReturnsReducedPrice()
-    {
-        // Arrange
-        var calculator = new PriceCalculator();
-        var originalPrice = 200m;
+    var order = new Order();
 
-        // Act
-        var result = calculator.ApplyDiscount(originalPrice, percent: 10);
-
-        // Assert
-        Assert.That(result, Is.EqualTo(180m));
-    }
-
-    [Test]
-    public void ApplyDiscount_NegativePercent_ThrowsArgumentOutOfRange()
-    {
-        // Arrange
-        var calculator = new PriceCalculator();
-
-        // Act + Assert (exceptions testes samlet)
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => calculator.ApplyDiscount(100m, percent: -5));
-    }
+    Assert.Throws<ArgumentOutOfRangeException>(
+        () => order.AddLine(unitPrice: 100m, quantity: 0));
 }`}</CodeBlock>
       <Callout type="tip">
         Navngiv tests efter mønsteret <code>Metode_Scenarie_ForventetResultat</code>. Når en test
         fejler i CI, skal navnet alene fortælle dig, hvad der er galt – uden at åbne filen.
       </Callout>
 
-      <h3>Assert.That (constraint model) vs. classic NUnit</h3>
+      <h3>Skriv forventningen med Assert.That</h3>
       <p>
-        NUnit har to stilarter. Den <strong>classic model</strong> (<code>Assert.AreEqual</code>,{' '}
-        <code>Assert.IsTrue</code> osv.) er den gamle; den er flyttet til en separat namespace og
-        nye features tilføjes ikke til den. Den <strong>constraint model</strong> (
-        <code>Assert.That(actual, Is.EqualTo(expected))</code>) er anbefalet i dag: den læses som
-        en sætning, har bedre fejlbeskeder og kan kombineres (<code>Is.Not.Null.And.Length.GreaterThan(3)</code>).
+        I ældre NUnit-kode kan du møde <code>Assert.AreEqual(expected, actual)</code>.
+        I denne lektion bruger vi constraint-modellen, hvor det målte resultat står først.
+        Andet argument angiver kravet til resultatet. Den rækkefølge gør det lettere at
+        sammenholde koden med fejlbeskedens <code>Expected</code> og <code>But was</code>.
       </p>
-      <CodeBlock language="csharp">{`// CLASSIC (undgå i ny kode) - rækkefølgen (expected, actual) er let at bytte om
-Assert.AreEqual(180m, result);
-Assert.IsTrue(user.IsActive);
-Assert.IsNotNull(user.Email);
-
-// CONSTRAINT MODEL (anbefalet) - actual først, så en læsbar constraint
-Assert.That(result, Is.EqualTo(180m));
-Assert.That(user.IsActive, Is.True);
-Assert.That(user.Email, Is.Not.Null.And.Contains("@"));
-
-// Flere asserts i samme test uden at stoppe ved første fejl
-Assert.Multiple(() =>
-{
-    Assert.That(order.Total, Is.EqualTo(250m));
-    Assert.That(order.Lines, Has.Count.EqualTo(2));
-    Assert.That(order.Status, Is.EqualTo(OrderStatus.Created));
-});`}</CodeBlock>
-      <p>
-        Ved fejl giver constraint-modellen en besked som <code>Expected: 180 But was: 200</code> –
-        classic-modellen gør det også, men fejler du på rækkefølgen af argumenterne, bliver
-        beskeden direkte misvisende. Det er en lille ting, der sparer meget fejlsøgning.
-      </p>
+      <CodeBlock language="csharp">{`Assert.That(order.Total(new ClubDiscount()), Is.EqualTo(180m));
+Assert.That(order.Status, Is.EqualTo(OrderStatus.Draft));`}</CodeBlock>
 
       <h2>Interfaces og Moq – eksempel fra h4-mags (IMailService)</h2>
       <p>
@@ -408,10 +380,10 @@ public class UserRegistrationServiceTests
       </p>
       <h3>Dependency Injection (DI)</h3>
       <p>
-        DI er forudsætningen for begge dele. Når klassen får sine afhængigheder udefra (via
-        konstruktøren), kan testen indsætte falske versioner; i produktion indsætter ASP.NET Cores
-        DI-container (<code>builder.Services.AddScoped&lt;IMailService, SmtpMailService&gt;()</code>)
-        de rigtige. Samme klasse, to verdener – og det uden at ændre en linje i klassen.
+        Ordreeksemplet kan testes med almindelige C#-objekter. Når en service også skal sende
+        mail, kan dens konstruktør modtage en <code>IMailService</code>. I testen bruger vi en
+        test-dobbelt. I appen kan ASP.NET Core levere den rigtige mailafsender gennem
+        <code> builder.Services.AddScoped&lt;IMailService, SmtpMailService&gt;()</code>.
       </p>
       <Callout type="danger">
         Kald aldrig <code>DateTime.Now</code>, <code>new HttpClient()</code> eller{' '}

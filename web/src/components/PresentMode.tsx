@@ -2,7 +2,9 @@ import {
   useCallback,
   useEffect,
   useId,
+  useRef,
   useState,
+  type ReactNode,
   type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
@@ -10,16 +12,24 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { t } from '../i18n/ui'
 import ImageLightbox, { type LightboxImage } from './ImageLightbox'
 
-type PresentModeProps = {
-  contentRef: RefObject<HTMLElement | null>
+export type LessonSlide = {
+  title: string
+  content: ReactNode
+  section?: string
+  time?: string
 }
 
-type Slide = {
+type PresentModeProps = {
+  contentRef: RefObject<HTMLElement | null>
+  slides?: readonly LessonSlide[]
+}
+
+type ArticleSlide = {
   html: string
   title: string
 }
 
-function buildSlides(root: HTMLElement): Slide[] {
+function buildSlides(root: HTMLElement): ArticleSlide[] {
   const kids = Array.from(root.children).filter(
     (el) => !(el instanceof HTMLElement && el.classList.contains('lesson-toolbar')),
   )
@@ -73,47 +83,95 @@ function imageFromClickTarget(target: EventTarget | null): LightboxImage | null 
   }
 }
 
-export default function PresentMode({ contentRef }: PresentModeProps) {
+export default function PresentMode({ contentRef, slides }: PresentModeProps) {
   const { lang } = useLanguage()
   const titleId = useId()
-  const [open, setOpen] = useState(false)
-  const [slides, setSlides] = useState<Slide[]>([])
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const [deck, setDeck] = useState<readonly (LessonSlide | ArticleSlide)[]>([])
   const [index, setIndex] = useState(0)
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null)
+  const [fullscreen, setFullscreen] = useState(false)
+  const leavingFullscreenByButton = useRef(false)
+  const open = deck.length > 0
 
   const close = useCallback(() => {
-    setLightbox(null)
-    setOpen(false)
-    setIndex(0)
-    if (document.fullscreenElement) {
+    if (document.fullscreenElement && document.fullscreenElement === dialogRef.current) {
       void document.exitFullscreen().catch(() => undefined)
     }
+    setLightbox(null)
+    setDeck([])
+    setIndex(0)
+    setFullscreen(false)
   }, [])
 
   const openPresent = useCallback(() => {
     const root = contentRef.current
     if (!root) return
-    const next = buildSlides(root)
-    if (next.length === 0) return
-    setSlides(next)
+    setDeck(slides?.length ? slides : buildSlides(root))
     setIndex(0)
-    setLightbox(null)
-    setOpen(true)
-  }, [contentRef])
+  }, [contentRef, slides])
 
   const go = useCallback(
     (delta: number) => {
-      setIndex((i) => Math.min(slides.length - 1, Math.max(0, i + delta)))
+      setIndex((i) => Math.min(deck.length - 1, Math.max(0, i + delta)))
     },
-    [slides.length],
+    [deck.length],
   )
+
+  const toggleFullscreen = useCallback(() => {
+    const dialog = dialogRef.current
+    if (!dialog || !document.fullscreenEnabled) return
+    if (document.fullscreenElement === dialog) {
+      leavingFullscreenByButton.current = true
+      void document.exitFullscreen().catch(() => { leavingFullscreenByButton.current = false })
+    } else {
+      void dialog.requestFullscreen().catch(() => undefined)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const dialog = dialogRef.current
+    const trigger = triggerRef.current
+    const app = document.getElementById('root')
+    const wasInert = app?.inert ?? false
+    const prevOverflow = document.body.style.overflow
+    const { scrollX, scrollY } = window
+    document.body.style.overflow = 'hidden'
+    if (app) app.inert = true
+    dialog?.focus({ preventScroll: true })
+
+    let wasFullscreen = false
+    const onFullscreen = () => {
+      const active = document.fullscreenElement === dialog
+      setFullscreen(active)
+      // Some browsers consume Escape when they leave native fullscreen.
+      if (wasFullscreen && !document.fullscreenElement && !leavingFullscreenByButton.current) close()
+      leavingFullscreenByButton.current = false
+      wasFullscreen = active
+    }
+    document.addEventListener('fullscreenchange', onFullscreen)
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreen)
+      document.body.style.overflow = prevOverflow
+      if (app) app.inert = wasInert
+      if (trigger?.isConnected) {
+        trigger.focus({ preventScroll: true })
+        if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+          window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' })
+        }
+      }
+    }
+  }, [open, close])
 
   useEffect(() => {
     if (!open) return
 
     const onKey = (e: KeyboardEvent) => {
       // Image lightbox owns Escape / zoom / F while open
-      if (lightbox || document.querySelector('[data-image-lightbox]')) return
+      if (lightbox || document.querySelector('[data-image-lightbox]') || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')) return
 
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -121,6 +179,7 @@ export default function PresentMode({ contentRef }: PresentModeProps) {
         return
       }
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+        if (e.key === ' ' && e.target instanceof Element && e.target.closest('button, a')) return
         e.preventDefault()
         go(1)
         return
@@ -137,35 +196,23 @@ export default function PresentMode({ contentRef }: PresentModeProps) {
       }
       if (e.key === 'End') {
         e.preventDefault()
-        setIndex(slides.length - 1)
+        setIndex(deck.length - 1)
         return
       }
       if (e.key === 'f' || e.key === 'F') {
         e.preventDefault()
-        if (document.fullscreenElement) {
-          void document.exitFullscreen().catch(() => undefined)
-        } else {
-          const el = document.querySelector('.present-mode')
-          if (el instanceof HTMLElement) {
-            void el.requestFullscreen().catch(() => undefined)
-          }
-        }
+        toggleFullscreen()
       }
     }
 
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open, close, go, slides.length, lightbox])
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, close, go, deck.length, lightbox, toggleFullscreen])
 
   // Cloned slide HTML has no React handlers — open lightbox via delegation
   useEffect(() => {
-    if (!open) return
-    const stage = document.querySelector('.present-mode__stage')
+    if (!open || 'content' in deck[index]) return
+    const stage = dialogRef.current?.querySelector('.present-mode__stage')
     if (!stage) return
 
     const onClick = (e: Event) => {
@@ -178,36 +225,37 @@ export default function PresentMode({ contentRef }: PresentModeProps) {
 
     stage.addEventListener('click', onClick)
     return () => stage.removeEventListener('click', onClick)
-  }, [open, index])
+  }, [open, index, deck])
 
-  useEffect(() => {
-    setLightbox(null)
-  }, [index])
-
-  const slide = slides[index]
+  const slide = deck[index]
+  const curated = slide && 'content' in slide
   const atStart = index <= 0
-  const atEnd = index >= slides.length - 1
+  const atEnd = index >= deck.length - 1
 
   return (
     <>
-      <button type="button" className="btn btn--ghost present-mode__trigger" onClick={openPresent}>
+      <button ref={triggerRef} type="button" className="btn btn--ghost present-mode__trigger" aria-haspopup="dialog" onClick={openPresent}>
         {t(lang, 'presentOpen')}
       </button>
 
       {open && slide
         ? createPortal(
             <div
-              className="present-mode"
+              ref={dialogRef}
+              className={curated ? 'present-mode present-mode--curated' : 'present-mode'}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
             >
               <div className="present-mode__chrome">
-                <p id={titleId} className="present-mode__title">
-                  {slide.title}
+                <p id={curated ? undefined : titleId} className="present-mode__title">
+                  {curated ? slide.section ?? t(lang, 'presentTitle') : slide.title}
+                  {curated && slide.time && <span className="present-mode__time">{slide.time}</span>}
                 </p>
-                <p className="present-mode__progress" aria-live="polite">
-                  {index + 1} / {slides.length}
+                <p className="present-mode__progress" aria-live="polite" aria-atomic="true">
+                  {index + 1} / {deck.length}
+                  <span className="present-mode__sr-only"> · {slide.title}</span>
                 </p>
                 <div className="present-mode__actions">
                   <button
@@ -226,23 +274,40 @@ export default function PresentMode({ contentRef }: PresentModeProps) {
                   >
                     {t(lang, 'presentNext')}
                   </button>
+                  {document.fullscreenEnabled && (
+                    <button
+                      type="button"
+                      className="btn btn--ghost"
+                      onClick={toggleFullscreen}
+                      aria-pressed={fullscreen}
+                    >
+                      {fullscreen ? t(lang, 'figureFullscreenExit') : t(lang, 'figureFullscreen')}
+                    </button>
+                  )}
                   <button type="button" className="btn btn--primary" onClick={close}>
                     {t(lang, 'presentExit')}
                   </button>
                 </div>
               </div>
 
-              <div className="present-mode__stage">
-                <div
-                  className="present-mode__slide prose lesson"
-                  dangerouslySetInnerHTML={{ __html: slide.html }}
-                />
+              <div className="present-mode__stage" key={index}>
+                {curated ? (
+                  <article className="present-mode__slide present-mode__card">
+                    <h2 id={titleId}>{slide.title}</h2>
+                    <div className="present-mode__content prose">{slide.content}</div>
+                  </article>
+                ) : (
+                  <div
+                    className="present-mode__slide prose lesson"
+                    dangerouslySetInnerHTML={{ __html: slide.html }}
+                  />
+                )}
               </div>
 
               <p className="present-mode__hint">{t(lang, 'presentHint')}</p>
 
-              <div className="present-mode__dots" aria-hidden="true">
-                {slides.map((_, i) => (
+              <nav className="present-mode__dots" aria-label={t(lang, 'presentNavigation')}>
+                {deck.map((destination, i) => (
                   <button
                     key={i}
                     type="button"
@@ -251,11 +316,14 @@ export default function PresentMode({ contentRef }: PresentModeProps) {
                         ? 'present-mode__dot present-mode__dot--active'
                         : 'present-mode__dot'
                     }
+                    aria-label={`${i + 1}. ${destination.title}`}
+                    aria-current={i === index ? 'step' : undefined}
+                    title={`${i + 1}. ${destination.title}`}
                     onClick={() => setIndex(i)}
-                    tabIndex={-1}
+                    tabIndex={i === index ? 0 : -1}
                   />
                 ))}
-              </div>
+              </nav>
             </div>,
             document.body,
           )

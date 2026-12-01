@@ -537,18 +537,160 @@ pre {
 }
 
 .present-mode__dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.4rem;
   border: 0;
   padding: 0;
-  background: var(--border);
+  background: transparent;
   cursor: pointer;
 }
 
-.present-mode__dot--active {
+.present-mode__dot::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--text-muted);
+  border-radius: 50%;
+}
+
+.present-mode__dot--active::before {
   background: var(--accent);
   transform: scale(1.25);
+}
+
+.present-mode:focus {
+  outline: none;
+}
+
+.present-mode :focus-visible,
+.present-mode__trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.present-mode__actions .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+
+.present-mode__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.present-mode__time {
+  display: inline-block;
+  margin-inline-start: 0.85rem;
+  padding-inline-start: 0.85rem;
+  border-inline-start: 1px solid var(--border);
+  font: 0.85rem var(--font-mono);
+  color: var(--text-muted);
+}
+
+.present-mode--curated .present-mode__stage {
+  padding: clamp(1rem, 3.2vh, 2.5rem) clamp(1rem, 5vw, 6rem);
+}
+
+.present-mode__card {
+  width: min(72rem, 100%);
+  min-width: 0;
+  margin: auto;
+}
+
+.present-mode__card > h2 {
+  max-width: 35ch;
+  margin: 0 0 clamp(0.7rem, 2.8vh, 1.8rem);
+  font-size: clamp(1.55rem, min(3.35vw, 6.4vh), 3.65rem);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.present-mode__content {
+  min-width: 0;
+  font-size: clamp(1.1rem, min(1.95vw, 3.8vh), 1.85rem);
+  line-height: 1.36;
+}
+
+.present-mode__content > * {
+  margin-block: 0;
+}
+
+.present-mode__content > * + * {
+  margin-top: clamp(0.65rem, 1.85vh, 1.25rem);
+}
+
+.present-mode__content :is(pre, .code-block) {
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 0;
+  padding: clamp(0.65rem, 2.1vh, 1.35rem) clamp(0.8rem, 2.3vw, 1.8rem);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  font-size: clamp(0.9rem, min(1.9vw, 3.05vh), 1.55rem);
+  line-height: 1.42;
+  tab-size: 4;
+}
+
+.present-mode__content .code-block__lang {
+  display: none;
+}
+
+.present-mode__content table {
+  margin-block: 0;
+  font-size: inherit;
+}
+
+.present-mode__content :is(ul, ol) {
+  padding-inline-start: 1.45em;
+}
+
+.present-mode__content li + li {
+  margin-top: 0.4em;
+}
+
+@media (max-width: 640px) {
+  .present-mode--curated .present-mode__stage {
+    padding-block: 0.4rem;
+  }
+  .present-mode__chrome {
+    gap: 0.4rem 0.75rem;
+    padding: 0.55rem 0.75rem;
+  }
+  .present-mode__actions {
+    flex-basis: 100%;
+  }
+  .present-mode__actions .btn {
+    padding: 0.32rem 0.6rem;
+    font-size: 0.85rem;
+  }
+  .present-mode__dots {
+    gap: 0.1rem;
+    padding: 0 0.5rem 0.3rem;
+  }
+  .present-mode__hint {
+    padding-inline: 0.5rem;
+  }
+  .present-mode__content pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .present-mode__slide {
+    animation: none;
+  }
 }
 
 @keyframes present-slide-in {

@@ -1,0 +1,9 @@
+    public decimal Total(IDiscountPolicy policy)
+    {
+        return _lines.Sum(line =>
+        {
+            var firstItem = policy.Apply(line.UnitPrice);
+            var remainingItems = (line.Quantity - 1) * line.UnitPrice;
+            return firstItem + remainingItems;
+        });
+    }
