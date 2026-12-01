@@ -1,4 +1,5 @@
 import LessonLayout from '../../components/LessonLayout'
+import type { LinkedPresentation } from '../../components/PresentMode'
 import Callout from '../../components/Callout'
 import CodeBlock from '../../components/CodeBlock'
 import MermaidDiagram from '../../components/MermaidDiagram'
@@ -33,10 +34,10 @@ flowchart LR
   Refactor --> Red
 `
 
-export default function UnitPageDa() {
+export default function UnitPageDa({ linkedPresentation }: { linkedPresentation?: LinkedPresentation }) {
 
   return (
-    <LessonLayout module="test" slides={unitOrderSlides}>
+    <LessonLayout module="test" slides={unitOrderSlides} linkedPresentation={linkedPresentation}>
       <h1>Din første unit test i en C#-app</h1>
       <p>
         Føj et NUnit-projekt til en eksisterende app, fang en fejl i prisen på en ordre,

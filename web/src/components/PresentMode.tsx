@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage, type Lang } from '../i18n/LanguageContext'
 import { t } from '../i18n/ui'
 import ImageLightbox, { type LightboxImage } from './ImageLightbox'
 
@@ -19,9 +19,16 @@ export type LessonSlide = {
   time?: string
 }
 
+export type LinkedPresentation = {
+  slides: readonly LessonSlide[]
+  lang: Lang
+  onClose: () => void
+}
+
 type PresentModeProps = {
   contentRef: RefObject<HTMLElement | null>
   slides?: readonly LessonSlide[]
+  linkedPresentation?: LinkedPresentation
 }
 
 type ArticleSlide = {
@@ -83,34 +90,61 @@ function imageFromClickTarget(target: EventTarget | null): LightboxImage | null 
   }
 }
 
-export default function PresentMode({ contentRef, slides }: PresentModeProps) {
+export default function PresentMode({ contentRef, slides, linkedPresentation }: PresentModeProps) {
   const { lang } = useLanguage()
-  const titleId = useId()
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const [manualDeck, setManualDeck] = useState<readonly (LessonSlide | ArticleSlide)[]>([])
+  const deck = linkedPresentation?.slides ?? manualDeck
+  const closeManual = useCallback(() => setManualDeck([]), [])
+  const isLinked = Boolean(linkedPresentation)
+
+  // Forward can enter a shared presentation while a manually opened deck is still active.
+  if (isLinked && manualDeck.length > 0) setManualDeck([])
+
+  function openPresent() {
+    const root = contentRef.current
+    if (root) setManualDeck(slides?.length ? slides : buildSlides(root))
+  }
+
+  return (
+    <>
+      <button ref={triggerRef} type="button" className="btn btn--ghost present-mode__trigger" aria-haspopup="dialog" onClick={openPresent}>
+        {t(lang, 'presentOpen')}
+      </button>
+      {deck.length > 0 && (
+        <SlideDialog
+          key={isLinked ? 'linked' : 'manual'}
+          deck={deck}
+          lang={linkedPresentation?.lang ?? lang}
+          onClose={linkedPresentation?.onClose ?? closeManual}
+          triggerRef={triggerRef}
+        />
+      )}
+    </>
+  )
+}
+
+type SlideDialogProps = {
+  deck: readonly (LessonSlide | ArticleSlide)[]
+  lang: Lang
+  onClose: () => void
+  triggerRef: RefObject<HTMLButtonElement | null>
+}
+
+function SlideDialog({ deck, lang, onClose, triggerRef }: SlideDialogProps) {
+  const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
-  const [deck, setDeck] = useState<readonly (LessonSlide | ArticleSlide)[]>([])
   const [index, setIndex] = useState(0)
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null)
   const [fullscreen, setFullscreen] = useState(false)
   const leavingFullscreenByButton = useRef(false)
-  const open = deck.length > 0
 
   const close = useCallback(() => {
     if (document.fullscreenElement && document.fullscreenElement === dialogRef.current) {
       void document.exitFullscreen().catch(() => undefined)
     }
-    setLightbox(null)
-    setDeck([])
-    setIndex(0)
-    setFullscreen(false)
-  }, [])
-
-  const openPresent = useCallback(() => {
-    const root = contentRef.current
-    if (!root) return
-    setDeck(slides?.length ? slides : buildSlides(root))
-    setIndex(0)
-  }, [contentRef, slides])
+    onClose()
+  }, [onClose])
 
   const go = useCallback(
     (delta: number) => {
@@ -131,9 +165,11 @@ export default function PresentMode({ contentRef, slides }: PresentModeProps) {
   }, [])
 
   useEffect(() => {
-    if (!open) return
     const dialog = dialogRef.current
-    const trigger = triggerRef.current
+    const active = document.activeElement
+    const trigger = active instanceof HTMLElement && active !== document.body && !dialog?.contains(active)
+      ? active
+      : triggerRef.current
     const app = document.getElementById('root')
     const wasInert = app?.inert ?? false
     const prevOverflow = document.body.style.overflow
@@ -163,11 +199,9 @@ export default function PresentMode({ contentRef, slides }: PresentModeProps) {
         }
       }
     }
-  }, [open, close])
+  }, [close, triggerRef])
 
   useEffect(() => {
-    if (!open) return
-
     const onKey = (e: KeyboardEvent) => {
       // Image lightbox owns Escape / zoom / F while open
       if (lightbox || document.querySelector('[data-image-lightbox]') || e.altKey || e.ctrlKey || e.metaKey) return
@@ -207,11 +241,11 @@ export default function PresentMode({ contentRef, slides }: PresentModeProps) {
 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, close, go, deck.length, lightbox, toggleFullscreen])
+  }, [close, go, deck.length, lightbox, toggleFullscreen])
 
   // Cloned slide HTML has no React handlers — open lightbox via delegation
   useEffect(() => {
-    if (!open || 'content' in deck[index]) return
+    if ('content' in deck[index]) return
     const stage = dialogRef.current?.querySelector('.present-mode__stage')
     if (!stage) return
 
@@ -225,23 +259,19 @@ export default function PresentMode({ contentRef, slides }: PresentModeProps) {
 
     stage.addEventListener('click', onClick)
     return () => stage.removeEventListener('click', onClick)
-  }, [open, index, deck])
+  }, [index, deck])
 
   const slide = deck[index]
-  const curated = slide && 'content' in slide
+  const curated = 'content' in slide
   const atStart = index <= 0
   const atEnd = index >= deck.length - 1
 
   return (
     <>
-      <button ref={triggerRef} type="button" className="btn btn--ghost present-mode__trigger" aria-haspopup="dialog" onClick={openPresent}>
-        {t(lang, 'presentOpen')}
-      </button>
-
-      {open && slide
-        ? createPortal(
+      {createPortal(
             <div
               ref={dialogRef}
+              lang={lang}
               className={curated ? 'present-mode present-mode--curated' : 'present-mode'}
               tabIndex={-1}
               role="dialog"
@@ -326,10 +356,9 @@ export default function PresentMode({ contentRef, slides }: PresentModeProps) {
               </nav>
             </div>,
             document.body,
-          )
-        : null}
+          )}
 
-      {open && lightbox ? (
+      {lightbox ? (
         <ImageLightbox image={lightbox} onClose={() => setLightbox(null)} />
       ) : null}
     </>

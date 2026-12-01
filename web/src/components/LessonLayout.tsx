@@ -4,16 +4,17 @@ import { getModuleNav, type LessonModule } from '../data/lessons'
 import { getObjectiveByPath } from '../data/objectives'
 import { useLanguage } from '../i18n/LanguageContext'
 import { t } from '../i18n/ui'
-import PresentMode, { type LessonSlide } from './PresentMode'
+import PresentMode, { type LessonSlide, type LinkedPresentation } from './PresentMode'
 
 type LessonLayoutProps = {
   module: LessonModule
   children: ReactNode
   toc?: ReactNode
   slides?: readonly LessonSlide[]
+  linkedPresentation?: LinkedPresentation
 }
 
-export default function LessonLayout({ module, children, toc, slides }: LessonLayoutProps) {
+export default function LessonLayout({ module, children, toc, slides, linkedPresentation }: LessonLayoutProps) {
   const { pathname } = useLocation()
   const { lang } = useLanguage()
   const nav = getModuleNav(module)
@@ -53,7 +54,7 @@ export default function LessonLayout({ module, children, toc, slides }: LessonLa
       </aside>
       <div className="lesson-main-wrap">
         <div className="lesson-toolbar">
-          <PresentMode contentRef={contentRef} slides={slides} />
+          <PresentMode contentRef={contentRef} slides={slides} linkedPresentation={linkedPresentation} />
         </div>
         <article ref={contentRef} className="lesson-main lesson prose">
           {children}

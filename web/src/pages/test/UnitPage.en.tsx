@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import LessonLayout from '../../components/LessonLayout'
+import type { LinkedPresentation } from '../../components/PresentMode'
 import Callout from '../../components/Callout'
 import CodeBlock from '../../components/CodeBlock'
 import MermaidDiagram from '../../components/MermaidDiagram'
@@ -31,11 +33,17 @@ flowchart LR
   Refactor --> Red
 `
 
-export default function UnitPageEn() {
+type UnitPageEnProps = {
+  linkedPresentation?: LinkedPresentation
+  danishDeckUrl: string
+}
+
+export default function UnitPageEn({ linkedPresentation, danishDeckUrl }: UnitPageEnProps) {
 
   return (
-    <LessonLayout module="test">
+    <LessonLayout module="test" linkedPresentation={linkedPresentation}>
       <h1>Unit testing</h1>
+      <p><Link to={danishDeckUrl} state={{ fromUnitLesson: true }}>Open the Danish presentation (30 min.)</Link></p>
 
       <h2>Learning objectives</h2>
       <Split
