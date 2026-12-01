@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { LinkedPresentation } from '../../components/PresentMode'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -12,6 +12,14 @@ export default function UnitPage() {
   const navigate = useNavigate()
   const search = new URLSearchParams(location.search)
   const presentDanish = search.get('present') === 'da'
+
+  useEffect(() => {
+    if (!presentDanish) return
+    // Older builds let browsers reuse the bookmarked lesson without contacting nginx.
+    // Refresh that HTML entry while the presentation is already open on its own URL.
+    void fetch(location.pathname, { cache: 'reload', headers: { Accept: 'text/html' } })
+      .catch(() => { /* An offline presentation can still be viewed. */ })
+  }, [presentDanish, location.pathname])
 
   const closeLinked = useCallback(() => {
     if (location.state?.fromUnitLesson) {
