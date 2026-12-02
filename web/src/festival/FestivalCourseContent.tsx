@@ -115,7 +115,7 @@ function ReferenceReading({ children, lang, slug }: { children: ReactNode; lang:
 
 export function FestivalCourseContent({ slug, lang, children }: { slug: string; lang: Lang; children: ReactNode }) {
   if (!isReadingSlug(slug)) return <>{children}</>
-  if (slug === 'bruno-e2e') return <FestivalReading slug={slug} lang={lang}>{children}</FestivalReading>
+  if (slug === 'bruno-e2e' || slug === 'ci-cd') return <FestivalReading slug={slug} lang={lang}>{children}</FestivalReading>
   return <>
     <FestivalReading slug={slug} lang={lang} />
     {slug === 'unit' ? children : <ReferenceReading key={slug} slug={slug} lang={lang}>{children}</ReferenceReading>}

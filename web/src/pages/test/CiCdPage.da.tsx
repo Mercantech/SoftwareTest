@@ -105,7 +105,6 @@ export default function CiCdPageDa() {
 
   return (
     <LessonLayout module="test">
-      <h1>CI/CD – automatiserede tests i udviklingscyklussen</h1>
       <div className="duo">
         <Figure
           src="/images/commons/devops-infinity.svg"
