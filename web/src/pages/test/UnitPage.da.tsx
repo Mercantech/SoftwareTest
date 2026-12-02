@@ -40,12 +40,9 @@ export default function UnitPageDa() {
         <p>
           <a href="#foerste-test">Udvidelse med prisberegning</a>{' · '}
           <a href="#rabatregler">Rabatregler</a>{' · '}
-          <a href="#ordre-kildekode">Kildekode</a>{' · '}
-          <a href="#fordybelse">Fordybelse</a>
+          <a href="#ordre-kildekode">Kildekode</a>
         </p>
       </nav>
-      <UnitOrderLessonDa />
-
       <h2 id="fordybelse">Fordybelse i testdesign</h2>
       <Split
         media={
@@ -58,8 +55,8 @@ export default function UnitPageDa() {
         }
       >
         <p>
-          Når dit projekt har sin første test, kan du begynde at vurdere kvaliteten af de
-          næste. Brug afsnittene herunder til tre faglige mål.
+          En god unit-test giver hurtigt svar på, om en regel i din app stadig virker.
+          Her lærer du at vælge, hvad du vil teste, og skrive din første test i et eksisterende C#-projekt.
         </p>
         <ul>
           <li>
@@ -457,6 +454,8 @@ public class UserRegistrationServiceTests
         efter</em> koden, mens detaljerne stadig er friske. Det vigtige er, at tests skrives –
         og at koden er designet, så den <em>kan</em> testes.
       </Callout>
+
+      <UnitOrderLessonDa />
 
       <h2>Øvelse: skriv tests på andres kode</h2>
       <p>

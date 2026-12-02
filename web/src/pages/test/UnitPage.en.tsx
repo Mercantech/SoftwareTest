@@ -40,12 +40,9 @@ export default function UnitPageEn() {
         <p>
           <a href="#foerste-test">Extend the example with pricing</a>{' · '}
           <a href="#rabatregler">Discount policies</a>{' · '}
-          <a href="#ordre-kildekode">Source code</a>{' · '}
-          <a href="#fordybelse">Further reading</a>
+          <a href="#ordre-kildekode">Source code</a>
         </p>
       </nav>
-      <UnitOrderLessonEn />
-
       <h2 id="fordybelse">A closer look at test design</h2>
       <Split
         media={
@@ -58,8 +55,8 @@ export default function UnitPageEn() {
         }
       >
         <p>
-          Once your project has its first test, you can start judging the quality of the next
-          ones. Use the sections below to work towards three learning objectives.
+          A good unit test tells you quickly whether a rule in your app still works.
+          Here you will learn what to test and write your first test in an existing C# project.
         </p>
         <ul>
           <li>
@@ -457,6 +454,8 @@ public class UserRegistrationServiceTests
         the code, while the details are still fresh. What matters is that tests get written – and
         that the code is designed so it <em>can</em> be tested.
       </Callout>
+
+      <UnitOrderLessonEn />
 
       <h2>Exercise: write tests for other people's code</h2>
       <p>
