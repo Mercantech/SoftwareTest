@@ -22,6 +22,10 @@ services:
       context: ./examples/festival
       target: api
     restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - softwaretest-festival-api
     environment:
       ConnectionStrings__Festival: Host=db;Database=festival;Username=festival;Password=${FESTIVAL_DB_PASSWORD:?Set FESTIVAL_DB_PASSWORD}
     depends_on:
