@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Eller med Docker (port 3000):
+Med Docker kan du åbne `http://localhost:3000`. Sæt `FESTIVAL_DB_PASSWORD` i en lokal `.env` ved første opstart, og behold værdien mellem kørsler.
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
@@ -44,4 +44,4 @@ Browserdemoen kører i den enkelte fane. Det kørbare .NET-API, PostgreSQL, Brun
 
 ## Hosting
 
-Compose-servicen `web` eksponeres via Traefik på `Host(\`testing.mercantec.tech\`)` og er tilsluttet `dokploy-network`. Ingen API/database i v1.
+Compose-servicen `web` eksponeres via Traefik på `testing.mercantec.tech` og videresender `/api/` til festival-API'et på Compose-nettet. API og PostgreSQL har ingen publicerede porte. Sæt `FESTIVAL_DB_PASSWORD` i Dokploy, og genbrug samme værdi ved genstart, så den matcher den eksisterende database.

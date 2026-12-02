@@ -5,6 +5,7 @@ services:
       dockerfile: web/Dockerfile
     restart: unless-stopped
     networks:
+      default:
       dokploy-network:
         aliases:
           - softwaretest-web
@@ -16,6 +17,35 @@ services:
       - traefik.http.services.softwaretest-web.loadbalancer.server.port=3000
 
 
+  api:
+    build:
+      context: ./examples/festival
+      target: api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Festival: Host=db;Database=festival;Username=festival;Password=${FESTIVAL_DB_PASSWORD:?Set FESTIVAL_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: festival
+      POSTGRES_USER: festival
+      POSTGRES_PASSWORD: ${FESTIVAL_DB_PASSWORD:?Set FESTIVAL_DB_PASSWORD}
+    volumes:
+      - festival-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "festival", "-d", "festival"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
 networks:
   dokploy-network:
     external: true
+
+volumes:
+  festival-data:
