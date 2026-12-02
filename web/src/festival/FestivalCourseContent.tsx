@@ -77,17 +77,23 @@ function FestivalReading({ slug, lang }: { slug: ReadingSlug; lang: Lang }) {
 
 function ReferenceReading({ children, lang, slug }: { children: ReactNode; lang: Lang; slug: ReadingSlug }) {
   const details = useRef<HTMLDetailsElement>(null)
+  const lastAnchor = useRef<HTMLElement | null>(null)
   const [visited, setVisited] = useState(Boolean(window.location.hash))
 
   useEffect(() => {
     function revealAnchor() {
-      if (!window.location.hash || !details.current) return
+      if (!details.current) return
+      if (!window.location.hash) {
+        lastAnchor.current = null
+        return
+      }
       let id: string
       try { id = decodeURIComponent(window.location.hash.slice(1)) } catch { return }
       const target = document.getElementById(id)
       if (!target && !visited) { details.current.open = true; return }
-      if (target && details.current.contains(target)) {
-        details.current.open = true
+      if (target && target !== lastAnchor.current) {
+        lastAnchor.current = target
+        if (details.current.contains(target)) details.current.open = true
         requestAnimationFrame(() => target.scrollIntoView())
       }
     }

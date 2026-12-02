@@ -276,9 +276,10 @@ export default function ReleasePageEn() {
         </li>
       </ul>
       <p>
-        Use a simple 1–5 scale for both dimensions and multiply. Areas scoring above, say,
-        12 get thorough testing (several levels + exploratory), 6–12 get automated basic
-        tests, and below 6 get minimal testing.
+        Multiply likelihood by impact, each rated from 1 to 5. In this exercise, scores
+        of 1–5 have low priority and get a spot check. Scores of 6–11 have medium priority
+        and get automated basic checks. Scores of 12–25 have high priority and get tests at
+        several levels as well as exploratory testing.
       </p>
 
       <h2>5. The go/no-go decision</h2>

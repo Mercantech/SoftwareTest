@@ -90,15 +90,14 @@ function PlanWorkshop({ lang }: Props) {
     <TraceabilityBoard requirements={[{ id: 'F-01', label: R1, testCaseIds: ['TC-01', 'TC-02', 'TC-03'] }, { id: 'F-02', label: R2, testCaseIds: ['TC-04', 'TC-05'] }]}
       testCases={cases} requirementsLabel={da ? 'Krav' : 'Requirements'} testCasesLabel={da ? 'Testtilfælde' : 'Test cases'}
       hintLabel={da ? 'Vælg et krav for at se de tilknyttede kontroller.' : 'Select a requirement to see its checks.'} />
-    <h3>{da ? 'Prioritér to risici' : 'Prioritise two risks'}</h3>
-    <RiskMatrix risks={[
+    <h3 id="risikomatrice">{da ? 'Hvad skal testes først?' : 'What should you test first?'}</h3>
+    <p>{da
+      ? 'Ved salgsstart frygter teamet især dobbeltsalg. Hvis mange gæster nu må vente længe på kvitteringen, hvordan ændrer det så rækkefølgen?'
+      : 'When sales open, the team is most concerned about double-selling. If many guests now face a long wait for their receipts, how does that change the ranking?'}</p>
+    <RiskMatrix lang={lang} storageKey="festival-risk-matrix-v1" mitigationLabel={da ? 'Kontrol' : 'Check'} risks={[
       { id: 'double', title: da ? 'Dobbeltsalg' : 'Double-selling', likelihood: 3, impact: 5, mitigation: da ? 'Kør to overlappende kald og genlæs alle reservationer for salget.' : 'Run two overlapping requests and reread every reservation for the sale.' },
       { id: 'delay', title: da ? 'Forsinket kvittering' : 'Delayed receipt', likelihood: 3, impact: 2, mitigation: da ? 'Mål svartid ved hentning, og observer om gæsten trykker igen.' : 'Measure receipt latency and observe whether the guest taps again.' },
-    ]} likelihoodLabel={da ? 'Sandsynlighed' : 'Likelihood'} impactLabel={da ? 'Konsekvens' : 'Impact'}
-      emptyLabel={da ? 'Vælg en risiko' : 'Choose a risk'} scoreLabel={da ? 'Risikoscore' : 'Risk score'}
-      mitigationLabel={da ? 'Kontrol' : 'Check'} tryLabel={da ? 'Prøv din prioritering' : 'Try your own prioritisation'}
-      tryHint={da ? 'Tallene er et forslag. Begrund dit valg ud fra gæstens situation.' : 'These scores are suggested. Justify your choice using the guest’s situation.'}
-      priorityHint={da ? 'Høj|Mellem|Lav' : 'High|Medium|Low'} />
+    ]} />
     <h3>{da ? 'Dine gentagelige testtilfælde' : 'Your repeatable test cases'}</h3>
     <FieldNotes lang={lang} storageKey="festival-testplan-v1" fields={da
       ? ['Alma · startdata, handling og forventning', 'Noah · startdata, handling og forventning', 'Kørsel · run-ID, faktisk resultat og afgørelse']

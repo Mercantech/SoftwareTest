@@ -274,9 +274,9 @@ export default function ReleasePageDa() {
         </li>
       </ul>
       <p>
-        Brug en simpel 1–5 skala for begge dimensioner og multiplicér. Områder med score
-        over fx 12 får grundige tests (flere niveauer + eksplorativ), mellem 6–12 får
-        automatiske basistests, under 6 får minimal test.
+        Gang sandsynlighed med konsekvens, begge på en skala fra 1 til 5. I denne øvelse
+        har 1–5 lav prioritet og får en stikprøve. 6–11 har mellemprioritet og får automatiske
+        basistests. 12–25 har høj prioritet og testes på flere niveauer samt eksplorativt.
       </p>
 
       <h2>5. Go/no-go-beslutningen</h2>

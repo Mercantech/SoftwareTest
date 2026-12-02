@@ -293,19 +293,14 @@ export default function TestplanPageEn() {
 
       <h2 id="risici">Risk matrix</h2>
       <p>
-        You cannot test everything. Score = <strong>likelihood × impact</strong> (1–5). Click a
-        risk for mitigation — or dial the numbers yourself and see where you land in the matrix:
+        Rate <strong>likelihood and impact</strong> from 1 to 5. Multiply the two ratings to
+        compare risks. If the team gets the test environment ready today, which risk should you tackle first?
       </p>
       <RiskMatrix
         ariaLabel="Test risks in a likelihood × impact matrix"
-        likelihoodLabel="Likelihood"
-        impactLabel="Impact"
-        emptyLabel="Select a risk in the matrix"
-        scoreLabel="Risk score"
+        lang="en"
+        storageKey="testplan-risk-matrix-v1"
         mitigationLabel="Mitigation"
-        tryLabel="Try it: place a risk"
-        tryHint="Pick likelihood and impact — the matrix cell highlights, and you see the priority."
-        priorityHint="High priority — test deeply|Medium — cover with automation|Low — spot-check"
         risks={[
           {
             id: 'env',
@@ -345,8 +340,9 @@ export default function TestplanPageEn() {
         ]}
       />
       <p>
-        Example: the payment flow (3 × 5 = 15) is prioritized over &ldquo;change profile
-        picture&rdquo; (2 × 1 = 2). The matrix makes that prioritization visible to the whole team.
+        A payment flow rated 3 × 5 = 15 has high priority. Test it at several levels.
+        For a medium-priority risk, you might automate a basic check. Changing a profile picture
+        scores 2 × 1 = 2 in this example, so the team chooses a spot check.
       </p>
 
       <h2 id="krav-til-testcases">4. From functional requirements to test cases</h2>

@@ -293,19 +293,14 @@ export default function TestplanPageDa() {
 
       <h2 id="risici">Risikomatrice</h2>
       <p>
-        Du kan ikke teste alt. Score = <strong>sandsynlighed × konsekvens</strong> (1–5). Klik en
-        risiko for afhjælpning — eller drej tallene selv og se, hvor i matricen I lander:
+        Vurdér <strong>sandsynlighed og konsekvens</strong> fra 1 til 5. Gang de to tal for at
+        sammenligne risiciene. Hvis teamet får testmiljøet klar i dag, hvilken risiko bør I så tage fat på først?
       </p>
       <RiskMatrix
         ariaLabel="Testrisici i sandsynlighed × konsekvens-matrice"
-        likelihoodLabel="Sandsynlighed"
-        impactLabel="Konsekvens"
-        emptyLabel="Vælg en risiko i matricen"
-        scoreLabel="Risikoscore"
+        lang="da"
+        storageKey="testplan-risk-matrix-v1"
         mitigationLabel="Afhjælpning"
-        tryLabel="Prøv selv: placér en risiko"
-        tryHint="Vælg sandsynlighed og konsekvens — cellen i matricen markeres, og du ser prioriteten."
-        priorityHint="Høj prioritet — test dybt|Medium — dæk med automation|Lav — spot-check"
         risks={[
           {
             id: 'env',
@@ -345,8 +340,9 @@ export default function TestplanPageDa() {
         ]}
       />
       <p>
-        Eksempel: betalingsflow (3 × 5 = 15) prioriteres over &ldquo;skift profilbillede&rdquo; (2 ×
-        1 = 2). Matricen gør den prioritering synlig for hele teamet.
+        Et betalingsflow med 3 × 5 = 15 får høj prioritet. Test det på flere niveauer.
+        Ved mellemprioritet kan I automatisere en basistest. Et skift af profilbillede med
+        2 × 1 = 2 har lav prioritet i dette eksempel, så her vælger teamet en stikprøve.
       </p>
 
       <h2 id="krav-til-testcases">4. Fra funktionelle krav til testcases</h2>
