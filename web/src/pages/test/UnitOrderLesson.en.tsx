@@ -1,9 +1,8 @@
-import { Link } from 'react-router-dom'
 import CodeBlock from '../../components/CodeBlock'
 import { Commands, OrderSourceFiles } from './UnitOrderControls'
 import {
   correctedTotal, failure, firstProjectCommands, firstTest, firstTestCommand, originalTotal,
-  policyDefinitions, rejectEmptyOrder, runAllCommand, setupCommands,
+  policyDefinitions, runAllCommand, setupCommands,
 } from './unitOrderExamples'
 
 export default function UnitOrderLessonEn() {
@@ -97,32 +96,6 @@ export default function UnitOrderLessonEn() {
           <tr><td>2 × DKK 100</td><td><code>new NoDiscount()</code></td><td>DKK 200</td></tr>
         </tbody>
       </table>
-
-      <h2 id="order-submit">Encapsulation with Order.Submit()</h2>
-      <p>
-        A customer cannot submit an empty basket. If a Blazor component or an API controller could
-        set the order status freely, each would need to enforce that rule. In the model,{' '}
-        <code>Status</code> has a private setter and <code>Submit()</code> controls the transition.
-      </p>
-      <table>
-        <thead><tr><th>Starting state</th><th>Call</th><th>Observable result</th></tr></thead>
-        <tbody>
-          <tr><td>Empty draft</td><td><code>Submit()</code></td><td><code>InvalidOperationException</code>. The status remains <code>Draft</code>.</td></tr>
-          <tr><td>Draft with one item</td><td><code>Submit()</code></td><td>The status changes to <code>Submitted</code>.</td></tr>
-        </tbody>
-      </table>
-      <CodeBlock language="csharp">{rejectEmptyOrder}</CodeBlock>
-      <p>
-        Both assertions describe the same rejection. A method could change the status to{' '}
-        <code>Submitted</code> and then throw an exception. Checking only the exception would
-        let that bug pass. The valid-order test covers the other side of the rule and catches a
-        method that rejects every order.
-      </p>
-      <p>
-        The checkout button in Blazor and persistence through EF Core have their own failure
-        modes. An integration test could submit an order through the API and read its status
-        back from PostgreSQL. <Link to="/test/integration">See the lesson on integration testing.</Link>
-      </p>
 
       <h2 id="ordre-kildekode">Source code and test run</h2>
       <p>

@@ -40,7 +40,6 @@ export default function UnitPageDa() {
         <p>
           <a href="#foerste-test">Udvidelse med prisberegning</a>{' · '}
           <a href="#rabatregler">Rabatregler</a>{' · '}
-          <a href="#order-submit">Order.Submit()</a>{' · '}
           <a href="#ordre-kildekode">Kildekode</a>{' · '}
           <a href="#fordybelse">Fordybelse</a>
         </p>

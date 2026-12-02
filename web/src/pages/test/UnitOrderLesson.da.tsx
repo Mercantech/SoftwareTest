@@ -1,9 +1,8 @@
-import { Link } from 'react-router-dom'
 import CodeBlock from '../../components/CodeBlock'
 import { Commands, OrderSourceFiles } from './UnitOrderControls'
 import {
   correctedTotal, failure, firstProjectCommands, firstTest, firstTestCommand, originalTotal,
-  policyDefinitions, rejectEmptyOrder, runAllCommand, setupCommands,
+  policyDefinitions, runAllCommand, setupCommands,
 } from './unitOrderExamples'
 
 export default function UnitOrderLessonDa() {
@@ -97,32 +96,6 @@ export default function UnitOrderLessonDa() {
           <tr><td>2 × 100 kr.</td><td><code>new NoDiscount()</code></td><td>200 kr.</td></tr>
         </tbody>
       </table>
-
-      <h2 id="order-submit">Indkapsling med Order.Submit()</h2>
-      <p>
-        En tom kurv må ikke gennemføres. Hvis en Blazor-komponent eller en controller frit
-        kunne sætte ordrens status, skulle begge kende og håndhæve reglen. I modellen har
-        <code> Status</code> en privat setter, og <code>Submit()</code> styrer overgangen.
-      </p>
-      <table>
-        <thead><tr><th>Udgangspunkt</th><th>Kald</th><th>Synligt resultat</th></tr></thead>
-        <tbody>
-          <tr><td>Tom kladde</td><td><code>Submit()</code></td><td><code>InvalidOperationException</code>. Status er stadig <code>Draft</code>.</td></tr>
-          <tr><td>Kladde med én vare</td><td><code>Submit()</code></td><td>Status ændres til <code>Submitted</code>.</td></tr>
-        </tbody>
-      </table>
-      <CodeBlock language="csharp">{rejectEmptyOrder}</CodeBlock>
-      <p>
-        Begge assertions hører til samme afvisning. En metode kan ændre status til
-        <code> Submitted</code> og derefter kaste en exception. En test, som kun kontrollerer
-        exceptionen, ville stadig være grøn. Testen for en gyldig ordre beskytter den anden
-        side af reglen og fanger en metode, der afviser alle ordrer.
-      </p>
-      <p>
-        Købsknappen i Blazor og lagringen med EF Core har deres egne fejlmuligheder.
-        En integrationstest kan fx gennemføre en ordre via API’et og læse dens status tilbage
-        fra PostgreSQL. <Link to="/test/integration">Se lektionen om integrationstest.</Link>
-      </p>
 
       <h2 id="ordre-kildekode">Kildekode og testkørsel</h2>
       <p>

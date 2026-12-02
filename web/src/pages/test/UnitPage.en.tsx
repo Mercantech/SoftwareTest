@@ -40,7 +40,6 @@ export default function UnitPageEn() {
         <p>
           <a href="#foerste-test">Extend the example with pricing</a>{' · '}
           <a href="#rabatregler">Discount policies</a>{' · '}
-          <a href="#order-submit">Order.Submit()</a>{' · '}
           <a href="#ordre-kildekode">Source code</a>{' · '}
           <a href="#fordybelse">Further reading</a>
         </p>
