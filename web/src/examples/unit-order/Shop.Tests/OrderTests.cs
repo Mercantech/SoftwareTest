@@ -8,43 +8,43 @@ public class OrderTests
     [Test]
     public void Total_TwoItemsWithClubDiscount_Returns180()
     {
-        // Arrange – opret en ordre med to varer og vælg klubrabat.
+        // Arrange – Create an order with two items and select the club discount.
         var order = new Order();
         order.AddLine(unitPrice: 100m, quantity: 2);
         var discount = new ClubDiscount();
 
-        // Act – beregn ordrens total.
+        // Act – Calculate the order total.
         var total = order.Total(discount);
 
-        // Assert – kontrollér den forventede total.
+        // Assert – Check that the total matches the expected amount.
         Assert.That(total, Is.EqualTo(180m));
     }
 
     [Test]
     public void Total_TwoItemsWithoutDiscount_Returns200()
     {
-        // Arrange – opret en ordre med to varer og vælg ingen rabat.
+        // Arrange – Create an order with two items and select no discount.
         var order = new Order();
         order.AddLine(unitPrice: 100m, quantity: 2);
         var discount = new NoDiscount();
 
-        // Act – beregn ordrens total.
+        // Act – Calculate the order total.
         var total = order.Total(discount);
 
-        // Assert – kontrollér den forventede total.
+        // Assert – Check that the total matches the expected amount.
         Assert.That(total, Is.EqualTo(200m));
     }
 
     [Test]
     public void Submit_EmptyOrder_RejectsAndStaysDraft()
     {
-        // Arrange – opret en tom ordre.
+        // Arrange – Create an empty order.
         var order = new Order();
 
-        // Act – gør kaldet til Submit klar. Assert.Throws kører det nedenfor.
+        // Act – Prepare the Submit call. Assert.Throws runs it below.
         TestDelegate submit = () => order.Submit();
 
-        // Assert – kontrollér, at Submit kaster en exception, og tjek ordrens status.
+        // Assert – Check that Submit throws an exception and verify the order status.
         Assert.Throws<InvalidOperationException>(submit);
         Assert.That(order.Status, Is.EqualTo(OrderStatus.Draft));
     }
@@ -52,14 +52,14 @@ public class OrderTests
     [Test]
     public void Submit_OrderWithOneLine_ChangesStatusToSubmitted()
     {
-        // Arrange – opret en ordre med én ordrelinje.
+        // Arrange – Create an order with one order line.
         var order = new Order();
         order.AddLine(unitPrice: 350m, quantity: 1);
 
-        // Act – indsend ordren.
+        // Act – Submit the order.
         order.Submit();
 
-        // Assert – kontrollér ordrens status efter indsendelse.
+        // Assert – Check the order status after submission.
         Assert.That(order.Status, Is.EqualTo(OrderStatus.Submitted));
     }
 }
