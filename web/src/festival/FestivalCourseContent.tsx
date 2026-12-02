@@ -24,7 +24,7 @@ const brandAssets: Partial<Record<ReadingSlug, [string, string]>> = {
   'bruno-e2e': ['Bruno', '/images/brands/bruno.png'],
 }
 
-function FestivalReading({ slug, lang }: { slug: ReadingSlug; lang: Lang }) {
+function FestivalReading({ slug, lang, children }: { slug: ReadingSlug; lang: Lang; children?: ReactNode }) {
   const da = lang === 'da'
   const page = readingMaterial[slug]
   const objective = getObjectiveByPath('/test/' + slug)
@@ -70,6 +70,7 @@ function FestivalReading({ slug, lang }: { slug: ReadingSlug; lang: Lang }) {
       {sources[slug] && <p className="festival-reading__sources">{da ? 'Læs videre hos ' : 'Further reading from '}
         {sources[slug].map(({ name, url }, index) => <span key={url}>{index > 0 && ', '}<a href={url}>{name}</a></span>)}.
       </p>}
+      {children}
       {slug !== 'unit' && next && <p className="festival-reading__next">{da ? 'Næste lektion' : 'Next lesson'} · <Link to={next.path}>{next.label[lang]}</Link></p>}
     </div>
   )
@@ -114,6 +115,7 @@ function ReferenceReading({ children, lang, slug }: { children: ReactNode; lang:
 
 export function FestivalCourseContent({ slug, lang, children }: { slug: string; lang: Lang; children: ReactNode }) {
   if (!isReadingSlug(slug)) return <>{children}</>
+  if (slug === 'bruno-e2e') return <FestivalReading slug={slug} lang={lang}>{children}</FestivalReading>
   return <>
     <FestivalReading slug={slug} lang={lang} />
     {slug === 'unit' ? children : <ReferenceReading key={slug} slug={slug} lang={lang}>{children}</ReferenceReading>}

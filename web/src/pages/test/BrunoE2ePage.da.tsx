@@ -59,8 +59,6 @@ export default function BrunoE2ePageDa() {
 
   return (
     <LessonLayout module="test">
-      <h1>API-test og E2E med Bruno</h1>
-
       <h2>Læringsmål</h2>
       <Split
         media={
