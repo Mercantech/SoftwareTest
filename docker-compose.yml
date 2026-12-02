@@ -44,6 +44,10 @@ services:
       retries: 30
 
 networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${FESTIVAL_NETWORK_SUBNET:-10.253.214.0/28}
   dokploy-network:
     external: true
 

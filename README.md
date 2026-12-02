@@ -45,3 +45,5 @@ Browserdemoen kører i den enkelte fane. Det kørbare .NET-API, PostgreSQL, Brun
 ## Hosting
 
 Compose-servicen `web` eksponeres via Traefik på `testing.mercantec.tech` og videresender `/api/` til festival-API'et på Compose-nettet. API og PostgreSQL har ingen publicerede porte. Sæt `FESTIVAL_DB_PASSWORD` i Dokploy, og genbrug samme værdi ved genstart, så den matcher den eksisterende database.
+
+Det private Compose-net bruger `10.253.214.0/28`. Sæt `FESTIVAL_NETWORK_SUBNET`, hvis subnettet allerede bruges på værten.
