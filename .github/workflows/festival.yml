@@ -47,7 +47,15 @@ jobs:
           sed -i 's/to.equal(350)/to.equal(351)/' 'bruno/06 Receipt.bru'
           grep -Fq 'expect(receipt.amount).to.equal(351)' 'bruno/06 Receipt.bru'
       - name: Run the Bruno collection
-        run: docker compose run --build --rm bruno
+        run: |
+          mkdir -p artifacts
+          docker compose run --build --rm -e GITHUB_SHA -v "$PWD/artifacts:/reports" --entrypoint node bruno /opt/festival/run.mjs /reports/bruno.html
+      - name: Save the Bruno HTML report
+        if: ${{ !cancelled() && hashFiles('examples/festival/artifacts/bruno.html') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: festival-bruno-report
+          path: examples/festival/artifacts/bruno.html
       - name: Stop the lab
         if: always()
         run: docker compose down -v

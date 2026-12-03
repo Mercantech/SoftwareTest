@@ -16,7 +16,7 @@ async function archive() {
       const path = join(folder, entry.name)
       const name = prefix + entry.name
       if (entry.isDirectory()) await collect(path, name + '/')
-      else if (entry.isFile() && /(?:\.(?:md|yaml|yml|cs|csproj|bru|json|sh|sql)$|^(?:\.dockerignore|Dockerfile)$)/i.test(entry.name)) {
+      else if (entry.isFile() && /(?:\.(?:md|yaml|yml|cs|csproj|bru|json|sh|sql|mjs)$|^(?:\.dockerignore|Dockerfile)$)/i.test(entry.name)) {
         files[name] = await readFile(path)
       }
     }

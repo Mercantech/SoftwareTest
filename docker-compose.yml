@@ -4,6 +4,8 @@ services:
       context: .
       dockerfile: web/Dockerfile
     restart: unless-stopped
+    volumes:
+      - festival-reports:/srv/festival-reports:ro
     networks:
       default:
       dokploy-network:
@@ -22,6 +24,11 @@ services:
       context: ./examples/festival
       target: api
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
     networks:
       default:
         aliases:
@@ -31,6 +38,19 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  bruno-report:
+    build:
+      context: ./examples/festival
+      target: bruno
+    entrypoint: ["node", "/opt/festival/run.mjs"]
+    command: ["/reports/bruno.html"]
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - festival-reports:/reports
+    restart: "no"
 
   db:
     image: postgres:16
@@ -57,3 +77,4 @@ networks:
 
 volumes:
   festival-data:
+  festival-reports:

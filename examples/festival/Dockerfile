@@ -24,5 +24,7 @@ FROM node:22-bookworm-slim AS bruno
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/* \
     && npm install --global @usebruno/cli@4.4.0 && npm cache clean --force
 WORKDIR /collection
+COPY bruno/ ./
+COPY report/run.mjs /opt/festival/run.mjs
 ENTRYPOINT ["bru"]
 CMD ["run", "--env", "docker"]

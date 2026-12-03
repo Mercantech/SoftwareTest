@@ -226,6 +226,7 @@ function Bruno({ lang }: Props) {
   const id = '{{reservationId}}'
   return <>
     <h2 id="bruno-flow">{da ? 'Følg de syv kald i Bruno' : 'Follow the seven requests in Bruno'}</h2>
+    <p><a href="/rapporter/bruno.html">{da ? 'Se Bruno-rapporten fra seneste deployment' : 'View the Bruno report from the latest deployment'}</a></p>
     <p>{da ? 'Åbn mappen bruno som collection i Bruno Desktop. Vælg No Environment for at bruge det hostede API på testing.mercantec.tech. Vælg local, hvis dit lokale API kører på port 5088. I begge tilfælde udfylder Bruno ' : 'Open the bruno folder as a collection in Bruno Desktop. Choose No Environment to use the hosted API at testing.mercantec.tech. Choose local if your local API is running on port 5088. In both cases Bruno fills in '}<code>{'{{baseUrl}}'}</code>{da ? ' med den valgte adresse.' : ' with the selected address.'}</p>
     <p>{da ? 'Kør 01–07 i collectionens rod for at følge grundøvelsen med én billet. I samme collection kan du også ' : 'Run 01–07 at the collection root for the one-ticket exercise. In the same collection you can also '}<a href="#bruno-advanced">{da ? 'teste et salg med to billetter og en gentaget bekræftelse' : 'test a two-ticket sale with a confirmation retry'}</a>.</p>
     <DataTable caption={da ? 'Grundøvelsens syv kald' : 'The seven requests in the basic exercise'} columns={[da ? 'Handling' : 'Action', 'HTTP', da ? 'Kontrollér og gem' : 'Check and capture']} rows={[
@@ -310,6 +311,7 @@ expect(receipt.currency).to.equal("DKK");`}</CodeBlock>
 function Pipeline({ lang }: Props) {
   const da = lang === 'da'
   return <>
+    <p><a href="/rapporter/bruno.html">{da ? 'Se testrapporten fra det deployede Festival-API' : 'View the test report for the deployed Festival API'}</a></p>
     <h3>{da ? 'To kørsler af samme kontrol' : 'Two runs of the same check'}</h3>
     <DataTable caption={da ? 'Undervisningseksempel. Begge revisioner får et friskt salg.' : 'Teaching example. Each revision uses a fresh sale.'} columns={[da ? 'Trin' : 'Step', da ? 'A · forkert forventning' : 'A · wrong expectation', da ? 'B · rettet forventning' : 'B · corrected expectation']} rows={[
       ['API + PostgreSQL', da ? 'Klar' : 'Ready', da ? 'Klar' : 'Ready'],
