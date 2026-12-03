@@ -15,9 +15,15 @@ headers {
 }
 
 tests {
-  test("Alma confirms her purchase", function () {
+  test("HTTP 200 accepts the confirmation", function () {
     expect(res.getStatus()).to.equal(200);
+  });
+
+  test("The response matches the reservation ID saved in request 02", function () {
     expect(res.getBody().reservationId).to.equal(bru.getVar("reservationId"));
+  });
+
+  test("The reservation status is now confirmed", function () {
     expect(res.getBody().status).to.equal("confirmed");
   });
 }

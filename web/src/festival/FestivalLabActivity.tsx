@@ -246,7 +246,7 @@ function Bruno({ lang }: Props) {
     <p>{da ? 'Svaret på 02 indeholder Almas reservations-ID. Dets Post Response-script gemmer det til kald 04–07. Kald 03 bruger stadig runId til at prøve at reservere på det samme salg.' : 'The response to 02 contains Alma’s reservation ID. Its Post Response script saves it for requests 04–07. Request 03 still uses runId to try reserving a ticket in the same sale.'}</p>
     <CodeBlock language="javascript">{'bru.setVar("reservationId", res.getBody().reservationId);'}</CodeBlock>
     <h3>{da ? 'Skriv testen på selve kaldet' : 'Write the test on the request'}</h3>
-    <p>{da ? 'Åbn 05 Confirm og vælg Tests på requesten. Fanen svarer til ' : 'Open 05 Confirm and select Tests on the request. The tab corresponds to the '}<code>tests</code>{da ? '-blokken i .bru-filen. URL’en bruger begge gemte ID’er. Når API’et har svaret, kører Bruno testfunktionen og viser resultatet sammen med svaret.' : ' block in the .bru file. The URL uses both saved IDs. After the API responds, Bruno runs the test function and shows the result alongside the response.'}</p>
+    <p>{da ? 'Åbn 05 Confirm og vælg Tests på requesten. Fanen svarer til ' : 'Open 05 Confirm and select Tests on the request. The tab corresponds to the '}<code>tests</code>{da ? '-blokken i .bru-filen. URL’en bruger begge gemte ID’er. Når API’et har svaret, kører Bruno hver navngiven test og viser resultatet sammen med svaret.' : ' block in the .bru file. The URL uses both saved IDs. After the API responds, Bruno runs each named test and shows the result alongside the response.'}</p>
     <CodeBlock language="text">{`post {
   url: {{baseUrl}}/api/runs/{{runId}}/reservations/{{reservationId}}/confirm
   body: none
@@ -258,9 +258,15 @@ headers {
 }
 
 tests {
-  test("Alma confirms her purchase", function () {
+  test("HTTP 200 accepts the confirmation", function () {
     expect(res.getStatus()).to.equal(200);
+  });
+
+  test("The response matches the reservation ID saved in request 02", function () {
     expect(res.getBody().reservationId).to.equal(bru.getVar("reservationId"));
+  });
+
+  test("The reservation status is now confirmed", function () {
     expect(res.getBody().status).to.equal("confirmed");
   });
 }`}</CodeBlock>
@@ -312,7 +318,7 @@ function Pipeline({ lang }: Props) {
       ['Release', da ? 'Stoppet' : 'Blocked', da ? 'Klar til næste trin' : 'Ready for next step'],
     ]} />
     <p>{da ? 'I dette eksempel er salgskravet 350 DKK. Den observerede pris er rigtig, men testen forventer 351. Kontrollér altid kravet før du beslutter, om produktionskoden eller testen skal ændres.' : 'The agreed sale price in this example is DKK 350. The observed amount is correct, but the assertion expects 351. Check the requirement before deciding whether to fix production code or the test.'}</p>
-    <CodeBlock language="text">{'Alma receives her receipt\nexpected 350 to equal 351'}</CodeBlock>
+    <CodeBlock language="text">{'06 Receipt · HTTP 200\nThe receipt amount matches the expected ticket price\nexpected 350 to equal 351'}</CodeBlock>
     <p>{da ? 'Den manuelle kørsel har valget ' : 'The manual workflow offers the option '}<strong>Expect DKK 351 to demonstrate a failing receipt test</strong>.
       {' '}{da ? 'Det ændrer forventningen i runnerens arbejdskopi, så samme commit kan sammenlignes med og uden den tilsigtede fejl.' : 'It changes the expectation in the runner’s working copy so the same commit can be compared with and without the deliberate failure.'}
       {' '}<a href="https://github.com/Mercantech/SoftwareTest/actions/workflows/festival.yml">{da ? 'Se kørsler af Festival lab i GitHub Actions' : 'View Festival lab runs in GitHub Actions'}</a>.

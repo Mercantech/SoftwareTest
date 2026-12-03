@@ -19,11 +19,20 @@ script:post-response {
 }
 
 tests {
-  test("New run with one ticket", function () {
+  test("HTTP 201 creates a new sale", function () {
     expect(res.getStatus()).to.equal(201);
+  });
+
+  test("The sale starts with one available ticket", function () {
     expect(res.getBody().available).to.equal(1);
+  });
+
+  test("Each ticket costs 350 DKK", function () {
     expect(res.getBody().unitPrice).to.equal(350);
     expect(res.getBody().currency).to.equal("DKK");
+  });
+
+  test("The response supplies the run ID for the next request", function () {
     expect(res.getBody().runId).to.be.a("string");
   });
 }

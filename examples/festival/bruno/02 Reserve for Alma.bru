@@ -19,11 +19,17 @@ script:post-response {
 }
 
 tests {
-  test("Alma reserves the last ticket", function () {
+  test("HTTP 201 creates a reservation with an ID", function () {
     expect(res.getStatus()).to.equal(201);
     expect(res.getBody().reservationId).to.be.a("string");
+  });
+
+  test("The reservation belongs to Alma and is marked reserved", function () {
     expect(res.getBody().guest).to.equal("Alma");
     expect(res.getBody().status).to.equal("reserved");
+  });
+
+  test("Reserving the last ticket leaves zero available", function () {
     expect(res.getBody().available).to.equal(0);
   });
 }

@@ -15,9 +15,15 @@ headers {
 }
 
 tests {
-  test("Noah sees sold out", function () {
+  test("HTTP 409 is expected when Noah tries to reserve the last ticket", function () {
     expect(res.getStatus()).to.equal(409);
+  });
+
+  test("The API reports sold_out as the reason", function () {
     expect(res.getBody().code).to.equal("sold_out");
+  });
+
+  test("Stock stays at zero after the rejected request", function () {
     expect(res.getBody().available).to.equal(0);
   });
 }

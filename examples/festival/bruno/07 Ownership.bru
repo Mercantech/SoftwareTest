@@ -15,9 +15,15 @@ headers {
 }
 
 tests {
-  test("Noah cannot read Almas receipt", function () {
+  test("HTTP 403 denies Noah access to the receipt", function () {
     expect(res.getStatus()).to.equal(403);
+  });
+
+  test("The refusal identifies wrong_guest as the reason", function () {
     expect(res.getBody().code).to.equal("wrong_guest");
+  });
+
+  test("The error response contains no receipt amount", function () {
     expect(res.getBody()).not.to.have.property("amount");
   });
 }

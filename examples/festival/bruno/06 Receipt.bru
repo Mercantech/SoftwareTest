@@ -15,13 +15,28 @@ headers {
 }
 
 tests {
-  test("Alma receives her receipt", function () {
+  test("HTTP 200 returns the receipt after confirmation", function () {
     expect(res.getStatus()).to.equal(200);
+  });
+
+  test("The receipt matches the saved reservation and names Alma", function () {
     const receipt = res.getBody();
     expect(receipt.reservationId).to.equal(bru.getVar("reservationId"));
     expect(receipt.guest).to.equal("Alma");
+  });
+
+  test("The receipt covers exactly one ticket", function () {
+    const receipt = res.getBody();
     expect(receipt.quantity).to.equal(1);
+  });
+
+  test("The receipt amount matches the expected ticket price", function () {
+    const receipt = res.getBody();
     expect(receipt.amount).to.equal(350);
+  });
+
+  test("The receipt currency is DKK", function () {
+    const receipt = res.getBody();
     expect(receipt.currency).to.equal("DKK");
   });
 }
