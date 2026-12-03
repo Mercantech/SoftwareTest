@@ -1,0 +1,25 @@
+meta {
+  name: Read the second reservation
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations/{{advancedNoahReservationId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Noah
+}
+
+tests {
+  test("Confirming Alma leaves Noah's ticket reserved", function () {
+    expect(res.getStatus()).to.equal(200);
+    const reservation = res.getBody();
+    expect(reservation.reservationId).to.equal(bru.getVar("advancedNoahReservationId"));
+    expect(reservation.guest).to.equal("Noah");
+    expect(reservation.status).to.equal("reserved");
+  });
+}

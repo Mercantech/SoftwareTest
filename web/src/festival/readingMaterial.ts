@@ -121,7 +121,7 @@ export const readingMaterial = {
     ],
     task: tr('Få en grøn HTTP-respons til at fejle testen', 'Make a successful HTTP response fail its test'),
     activity: [
-      tr('Hent laboratoriet og pak det ud. Åbn bruno-mappen som collection, og kør alle syv kald i rækkefølge. Brug No Environment mod det hostede API eller local mod din lokale Compose-stack.', 'Download and extract the lab. Open the bruno folder as a collection and run all seven requests in order. Use No Environment for the hosted API or local for your local Compose stack.'),
+      tr('Hent laboratoriet og pak det ud. Åbn bruno-mappen som collection, og kør grundøvelsens kald 01–07 i roden i rækkefølge. Brug No Environment mod det hostede API eller local mod din lokale Compose-stack.', 'Download and extract the lab. Open the bruno folder as a collection and run the basic requests 01–07 at the collection root in order. Use No Environment for the hosted API or local for your local Compose stack.'),
       tr('Skift kun det forventede kvitteringsbeløb fra 350 til 351 i beløbstesten. Kør igen, find forskellen mellem HTTP-status og assertion, og gendan 350. Sammenlign to kørsler: ID’erne skifter, mens kravet er det samme.', 'Change only the expected receipt amount from 350 to 351 in the amount assertion. Run again, inspect the difference between HTTP success and assertion failure, then restore 350. Compare two runs: their IDs change, but the requirement stays the same.'),
     ],
     evidence: tr('Du kan vise Noahs korrekte afslag og følge Almas dynamiske reservations-ID ind i en kvittering på én billet til 350 DKK.', 'You can show Noah’s correct rejection and trace Alma’s dynamic reservation ID into a receipt for one ticket costing DKK 350.'),

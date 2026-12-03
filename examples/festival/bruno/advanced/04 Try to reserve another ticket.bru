@@ -1,0 +1,23 @@
+meta {
+  name: Try to reserve a third ticket
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("An exhausted sale rejects an additional reservation", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().code).to.equal("sold_out");
+    expect(res.getBody().available).to.equal(0);
+  });
+}

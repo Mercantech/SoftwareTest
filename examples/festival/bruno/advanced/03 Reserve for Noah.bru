@@ -1,0 +1,28 @@
+meta {
+  name: Noah reserves one ticket
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Noah
+}
+
+tests {
+  test("Noah owns a distinct reservation and no tickets remain", function () {
+    expect(res.getStatus()).to.equal(201);
+    const reservation = res.getBody();
+    expect(reservation.reservationId).to.match(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i);
+    expect(reservation.reservationId).not.to.equal(bru.getVar("advancedAlmaReservationId"));
+    expect(reservation.guest).to.equal("Noah");
+    expect(reservation.status).to.equal("reserved");
+    expect(reservation.available).to.equal(0);
+    bru.setVar("advancedNoahReservationId", reservation.reservationId);
+  });
+}

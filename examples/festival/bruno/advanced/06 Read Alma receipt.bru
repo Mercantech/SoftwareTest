@@ -1,0 +1,28 @@
+meta {
+  name: Read the receipt for Alma
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations/{{advancedAlmaReservationId}}/receipt
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("The receipt belongs to Alma and covers one ticket at DKK 350", function () {
+    expect(res.getStatus()).to.equal(200);
+    const receipt = res.getBody();
+    expect(receipt.reservationId).to.equal(bru.getVar("advancedAlmaReservationId"));
+    expect(receipt.guest).to.equal("Alma");
+    expect(receipt.quantity).to.equal(1);
+    expect(receipt.amount).to.equal(350);
+    expect(receipt.currency).to.equal("DKK");
+    bru.setVar("advancedFirstReceipt", receipt);
+  });
+}

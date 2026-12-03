@@ -1,0 +1,23 @@
+meta {
+  name: Confirm the reservation for Noah
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations/{{advancedNoahReservationId}}/confirm
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Noah
+}
+
+tests {
+  test("The sale confirms the reservation saved for Noah", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().reservationId).to.equal(bru.getVar("advancedNoahReservationId"));
+    expect(res.getBody().status).to.equal("confirmed");
+  });
+}

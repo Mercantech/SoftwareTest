@@ -1,0 +1,27 @@
+meta {
+  name: Alma reserves one ticket
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("Alma owns a new reservation and one ticket remains", function () {
+    expect(res.getStatus()).to.equal(201);
+    const reservation = res.getBody();
+    expect(reservation.reservationId).to.match(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i);
+    expect(reservation.guest).to.equal("Alma");
+    expect(reservation.status).to.equal("reserved");
+    expect(reservation.available).to.equal(1);
+    bru.setVar("advancedAlmaReservationId", reservation.reservationId);
+  });
+}

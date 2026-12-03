@@ -227,7 +227,8 @@ function Bruno({ lang }: Props) {
   return <>
     <h2 id="bruno-flow">{da ? 'Følg de syv kald i Bruno' : 'Follow the seven requests in Bruno'}</h2>
     <p>{da ? 'Åbn mappen bruno som collection i Bruno Desktop. Vælg No Environment for at bruge det hostede API på testing.mercantec.tech. Vælg local, hvis dit lokale API kører på port 5088. I begge tilfælde udfylder Bruno ' : 'Open the bruno folder as a collection in Bruno Desktop. Choose No Environment to use the hosted API at testing.mercantec.tech. Choose local if your local API is running on port 5088. In both cases Bruno fills in '}<code>{'{{baseUrl}}'}</code>{da ? ' med den valgte adresse.' : ' with the selected address.'}</p>
-    <DataTable caption={da ? 'Syv kald i laboratoriets Bruno-collection' : 'Seven requests in the lab’s Bruno collection'} columns={[da ? 'Handling' : 'Action', 'HTTP', da ? 'Kontrollér og gem' : 'Check and capture']} rows={[
+    <p>{da ? 'Kør 01–07 i collectionens rod for at følge grundøvelsen med én billet. I samme collection kan du også ' : 'Run 01–07 at the collection root for the one-ticket exercise. In the same collection you can also '}<a href="#bruno-advanced">{da ? 'teste et salg med to billetter og en gentaget bekræftelse' : 'test a two-ticket sale with a confirmation retry'}</a>.</p>
+    <DataTable caption={da ? 'Grundøvelsens syv kald' : 'The seven requests in the basic exercise'} columns={[da ? 'Handling' : 'Action', 'HTTP', da ? 'Kontrollér og gem' : 'Check and capture']} rows={[
       ['01 · POST /api/runs', '201', da ? 'Én billet til 350 DKK. Gem runId.' : 'One ticket at DKK 350. Save runId.'],
       ['02 · Alma · POST …/reservations', '201', da ? 'Reserveret, nul ledige. Gem reservationId.' : 'Reserved, zero available. Save reservationId.'],
       ['03 · Noah · POST …/reservations', '409', 'sold_out, available = 0'],
@@ -292,6 +293,10 @@ expect(receipt.guest).to.equal("Alma");
 expect(receipt.quantity).to.equal(1);
 expect(receipt.amount).to.equal(350);
 expect(receipt.currency).to.equal("DKK");`}</CodeBlock>
+    <h3 id="bruno-advanced">{da ? 'Hvad sker der, hvis Alma bekræfter to gange?' : 'What happens if Alma confirms twice?'}</h3>
+    <p>{da ? 'Højreklik på mappen ' : 'Right-click the '}<code>advanced</code>{da ? ' i den samme collection, og vælg Run. Mappen opretter sit eget salg med to billetter. Alma og Noah reserverer én hver og får hvert sit reservations-ID.' : ' folder in the same collection and choose Run. The folder starts its own sale with two tickets. Alma and Noah reserve one each and receive distinct reservation IDs.'}</p>
+    <p>{da ? 'Forestil dig, at Alma mister forbindelsen, efter at serveren har bekræftet hendes køb. Er det sikkert at sende bekræftelsen igen? Følg hendes reservations-ID gennem det gentagne kald, og sammenlign kvitteringerne før og efter. Begge skal vise samme reservation, én billet og 350 DKK. Tjek derefter Noahs reservation. Den skal stadig stå som reserved, indtil han selv bekræfter. Det sidste lageropslag skal vise nul ledige billetter.' : 'Imagine Alma loses her connection just after the server confirms the purchase. Is it safe to send the confirmation again? Follow her reservation ID through the retry and compare the receipts before and after. Both should show the same reservation, one ticket and DKK 350. Then check Noah’s reservation. It should still be reserved until he confirms it himself. The final stock check should show zero tickets available.'}</p>
+    <p>{da ? 'Med Bruno CLI kan du køre mappen fra collectionens rod med ' : 'From the collection root, run the folder with Bruno CLI using '}<code>bru run advanced</code>{da ? '. Kør begge forløb med ' : '. To run both flows, use '}<code>bru run</code>.</p>
     <LabDownload lang={lang}>{'docker compose run --rm bruno'}</LabDownload>
   </>
 }

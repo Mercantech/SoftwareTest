@@ -6,7 +6,17 @@
 
 **Målet** er at følge én billet til 350 DKK fra reservation til kvittering. Alma reserverer, Noah møder udsolgt, og først efter Almas bekræftelse kan hun hente sin kvittering. En separat test lader gæsterne konkurrere om den samme billet i PostgreSQL.
 
-### Start og kør
+### Kør mod det hostede API
+
+Pak labben ud. Vælg **Open Collection** i Bruno Desktop, åbn mappen `bruno`, og vælg **No Environment** for at bruge `https://testing.mercantec.tech`.
+
+- **Grundforløbet** ligger i collectionens rod. Send kald 01–07 i rækkefølge for at følge den sidste billet.
+- **Det avancerede forløb** ligger i undermappen `advanced`. Højreklik på mappen, og vælg **Run**. Forløbet opretter et separat salg med to billetter og gemmer hver gæsts reservations-id. Følg med i, hvad der sker, når en bekræftelse sendes igen, og se efter, at hver kvittering tilhører den rette reservation.
+- Vælg **Run** på selve collectionen for at køre begge forløb.
+
+Med Bruno CLI installeret kan du køre `bru run advanced` fra mappen `bruno` for det avancerede forløb eller `bru run` for hele collectionen.
+
+### Kør lokalt med Docker
 
 1. Start Docker med Linux-containere. Pak labben ud, og åbn en terminal i mappen med `compose.yaml`.
 2. Start API og database. Vent på, at begge tjenester bliver healthy.
@@ -15,15 +25,16 @@
    docker compose up -d --build --wait
    ```
 
-3. Åbn [API-status](http://localhost:5088/health). I Bruno Desktop vælger du **Open Collection**, åbner mappen **bruno** og vælger miljøet **local**. Højreklik på collectionen, vælg **Run** og derefter **Run 7 Requests**. De enkelte requests kan også køres manuelt fra 01 til 07.
-4. Kør samme collection fra terminalen, og kør derefter NUnit-testen med to overlappende HTTP-kald.
+3. Åbn [API-status](http://localhost:5088/health). Vælg miljøet **local** i Bruno Desktop og kør det ønskede forløb.
+4. Fra terminalen kan du vælge mellem det avancerede forløb i Docker, hele collectionen og NUnit-testen med to overlappende HTTP-kald.
 
    ```sh
+   docker compose run --rm bruno run advanced --env docker
    docker compose run --rm bruno
    docker compose run --rm integration
    ```
 
-Hver gennemspilning starter med et nyt `runId` og én ledig billet. Du kan vælge 0, 1 eller 2 i JSON-feltet `available` i første request, hvis du vil undersøge grænseværdier. Collectionens grønne referenceforløb begynder med 1. De øvrige elevers data ligger under deres egne run-id'er.
+Grundforløbet starter med et nyt `runId` og én ledig billet. Du kan vælge 0, 1 eller 2 i JSON-feltet `available` i første request, hvis du vil undersøge grænseværdier. Sæt det tilbage til 1 for at gentage grundforløbet. De øvrige elevers data ligger under deres egne run-id'er.
 
 ### Hvad viser resultatet?
 
@@ -49,7 +60,17 @@ Stop med `docker compose down`. Tilføj `-v`, hvis du vil slette alle data i din
 
 **The goal** is to follow one DKK 350 ticket from reservation to receipt. Alma reserves it, Noah sees sold out, and Alma can read the receipt after confirming the purchase. A separate test makes both guests compete for the same PostgreSQL row.
 
-### Start and run
+### Run against the hosted API
+
+Extract the lab. In Bruno Desktop, select **Open Collection**, open the `bruno` folder and choose **No Environment** to use `https://testing.mercantec.tech`.
+
+- **The basic flow** is in the collection root. Send requests 01–07 in order to follow the last ticket.
+- **The advanced flow** is in the `advanced` subfolder. Right-click the folder and choose **Run**. The flow creates a separate sale with two tickets and captures a reservation ID for each guest. Follow what happens when a confirmation is sent again and check that each receipt belongs to the correct reservation.
+- Choose **Run** on the collection itself to run both flows.
+
+With Bruno CLI installed, run `bru run advanced` from the `bruno` folder for the advanced flow or `bru run` for the whole collection.
+
+### Run locally with Docker
 
 1. Start Docker with Linux containers. Extract the lab and open a terminal in the folder containing `compose.yaml`.
 2. Start the API and database, then wait for both services to be healthy.
@@ -58,15 +79,16 @@ Stop med `docker compose down`. Tilføj `-v`, hvis du vil slette alle data i din
    docker compose up -d --build --wait
    ```
 
-3. Open the [API health check](http://localhost:5088/health). In Bruno Desktop, select **Open Collection**, open **bruno** and choose the **local** environment. Right-click the collection, select **Run**, then **Run 7 Requests**. You can also send the individual requests in order, from 01 through 07.
-4. Run the same collection from the terminal, then the NUnit test with two overlapping HTTP calls.
+3. Open the [API health check](http://localhost:5088/health). In Bruno Desktop, select the **local** environment and run your chosen flow.
+4. From the terminal, choose the advanced Docker flow, the entire collection, or the NUnit test with two overlapping HTTP calls.
 
    ```sh
+   docker compose run --rm bruno run advanced --env docker
    docker compose run --rm bruno
    docker compose run --rm integration
    ```
 
-Every collection run creates a fresh `runId` and starts with one available ticket. To explore boundaries, change the first request's JSON field `available` to 0, 1 or 2. Use 1 for the reference run. Other students' data belongs to their own run IDs.
+The basic flow creates a fresh `runId` and starts with one available ticket. To explore boundaries, change the first request's JSON field `available` to 0, 1 or 2. Set it back to 1 to repeat the basic flow. Other students' data belongs to their own run IDs.
 
 ### Read the result
 

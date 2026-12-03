@@ -1,0 +1,22 @@
+meta {
+  name: Read the receipt after retrying
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations/{{advancedAlmaReservationId}}/receipt
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("Retrying leaves the complete receipt unchanged", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal(bru.getVar("advancedFirstReceipt"));
+  });
+}

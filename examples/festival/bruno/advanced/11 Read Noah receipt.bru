@@ -1,0 +1,27 @@
+meta {
+  name: Read the receipt for Noah
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations/{{advancedNoahReservationId}}/receipt
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Noah
+}
+
+tests {
+  test("The receipt belongs to Noah and covers one ticket at DKK 350", function () {
+    expect(res.getStatus()).to.equal(200);
+    const receipt = res.getBody();
+    expect(receipt.reservationId).to.equal(bru.getVar("advancedNoahReservationId"));
+    expect(receipt.guest).to.equal("Noah");
+    expect(receipt.quantity).to.equal(1);
+    expect(receipt.amount).to.equal(350);
+    expect(receipt.currency).to.equal("DKK");
+  });
+}

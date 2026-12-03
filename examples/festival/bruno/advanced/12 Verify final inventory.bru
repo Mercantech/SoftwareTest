@@ -1,0 +1,22 @@
+meta {
+  name: Reconcile the sale inventory
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Both tickets have been allocated and the sale price is unchanged", function () {
+    expect(res.getStatus()).to.equal(200);
+    const sale = res.getBody();
+    expect(sale.runId).to.equal(bru.getVar("advancedRunId"));
+    expect(sale.available).to.equal(0);
+    expect(sale.unitPrice).to.equal(350);
+    expect(sale.currency).to.equal("DKK");
+  });
+}

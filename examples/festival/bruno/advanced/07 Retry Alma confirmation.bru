@@ -1,0 +1,23 @@
+meta {
+  name: Retry the same confirmation
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations/{{advancedAlmaReservationId}}/confirm
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("A repeated confirmation returns the same confirmed reservation", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().reservationId).to.equal(bru.getVar("advancedAlmaReservationId"));
+    expect(res.getBody().status).to.equal("confirmed");
+  });
+}

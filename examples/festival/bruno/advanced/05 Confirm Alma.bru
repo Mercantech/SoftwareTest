@@ -1,0 +1,23 @@
+meta {
+  name: Confirm the reservation for Alma
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/runs/{{advancedRunId}}/reservations/{{advancedAlmaReservationId}}/confirm
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("The sale confirms the reservation saved for Alma", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().reservationId).to.equal(bru.getVar("advancedAlmaReservationId"));
+    expect(res.getBody().status).to.equal("confirmed");
+  });
+}
