@@ -1,5 +1,5 @@
-import { Children, isValidElement, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Children, isValidElement, useEffect, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import type { Lang } from '../i18n/LanguageContext'
 import { getObjectiveByPath } from '../data/objectives'
 import { getModuleNav } from '../data/lessons'
@@ -25,6 +25,17 @@ const brandAssets: Partial<Record<ReadingSlug, [string, string]>> = {
 }
 
 function FestivalReading({ slug, lang, children }: { slug: ReadingSlug; lang: Lang; children?: ReactNode }) {
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!hash) return
+    let id: string
+    try { id = decodeURIComponent(hash.slice(1)) } catch { return }
+    const target = document.getElementById(id)
+    if (!target) return
+    const frame = requestAnimationFrame(() => target.scrollIntoView())
+    return () => cancelAnimationFrame(frame)
+  }, [hash, lang, slug])
+
   const da = lang === 'da'
   const page = readingMaterial[slug]
   const objective = getObjectiveByPath('/test/' + slug)
@@ -76,50 +87,10 @@ function FestivalReading({ slug, lang, children }: { slug: ReadingSlug; lang: La
   )
 }
 
-function ReferenceReading({ children, lang, slug }: { children: ReactNode; lang: Lang; slug: ReadingSlug }) {
-  const details = useRef<HTMLDetailsElement>(null)
-  const lastAnchor = useRef<HTMLElement | null>(null)
-  const [visited, setVisited] = useState(Boolean(window.location.hash))
-
-  useEffect(() => {
-    function revealAnchor() {
-      if (!details.current) return
-      if (!window.location.hash) {
-        lastAnchor.current = null
-        return
-      }
-      let id: string
-      try { id = decodeURIComponent(window.location.hash.slice(1)) } catch { return }
-      const target = document.getElementById(id)
-      if (!target && !visited) { details.current.open = true; return }
-      if (target && target !== lastAnchor.current) {
-        lastAnchor.current = target
-        if (details.current.contains(target)) details.current.open = true
-        requestAnimationFrame(() => target.scrollIntoView())
-      }
-    }
-    revealAnchor()
-    window.addEventListener('hashchange', revealAnchor)
-    return () => window.removeEventListener('hashchange', revealAnchor)
-  }, [visited, slug])
-
-  return (
-    <details ref={details} className="festival-reading__reference" onToggle={event => {
-      if (event.currentTarget.open) setVisited(true)
-    }}>
-      <summary>{lang === 'da' ? 'Faglig fordybelse, figurer og workshops' : 'Further study, diagrams and workshops'}</summary>
-      {visited && Children.toArray(children).filter(child => !isValidElement(child) || child.type !== 'h1')}
-    </details>
-  )
-}
-
 export function FestivalCourseContent({ slug, lang, children }: { slug: string; lang: Lang; children: ReactNode }) {
   if (!isReadingSlug(slug)) return <>{children}</>
-  if (slug === 'bruno-e2e' || slug === 'ci-cd') return <FestivalReading slug={slug} lang={lang}>{children}</FestivalReading>
-  return <>
-    <FestivalReading slug={slug} lang={lang} />
-    {slug === 'unit' ? children : <ReferenceReading key={slug} slug={slug} lang={lang}>{children}</ReferenceReading>}
-  </>
+  const theory = Children.toArray(children).filter(child => !isValidElement(child) || child.type !== 'h1')
+  return <FestivalReading slug={slug} lang={lang}>{theory}</FestivalReading>
 }
 
 export default FestivalCourseContent

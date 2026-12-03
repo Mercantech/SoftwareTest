@@ -965,7 +965,7 @@ body:has(.lesson-shell) { background-image: none; }
 }
 
 @media (max-width: 768px) {
-  .lesson-main.prose > table, .festival-reading__reference > table {
+  .lesson-main.prose > table, .festival-reading > table {
     display: block;
     max-width: 100%;
     overflow-x: auto;
