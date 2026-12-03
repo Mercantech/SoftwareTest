@@ -32,8 +32,8 @@ sequenceDiagram
   Api->>Db: Look up user and check password
   Db-->>Api: User row
   Api-->>Bruno: 200 OK + JSON with token
-  Bruno->>Bruno: Run tests and assertions
   Bruno->>Bruno: post-response script stores token in variable
+  Bruno->>Bruno: Run tests and assertions
 `
 
 const ciChart = `

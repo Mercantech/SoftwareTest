@@ -32,8 +32,8 @@ sequenceDiagram
   Api->>Db: Slå bruger op og tjek password
   Db-->>Api: Brugerrække
   Api-->>Bruno: 200 OK + JSON med token
-  Bruno->>Bruno: Kør tests og assertions
   Bruno->>Bruno: post-response script gemmer token i variabel
+  Bruno->>Bruno: Kør tests og assertions
 `
 
 const ciChart = `

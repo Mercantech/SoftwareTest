@@ -225,17 +225,51 @@ function Bruno({ lang }: Props) {
   const da = lang === 'da'
   const id = '{{reservationId}}'
   return <>
-    <h3>{da ? 'Fra svar til næste forespørgsel' : 'From one response to the next request'}</h3>
-    <p>{da ? 'Tabellen viser collectionens kontrakt. /reservations ligger under /api/runs/{{runId}}. Erstat ikke variablerne med et ID fra et gammelt salg.' : 'The table shows the collection contract. /reservations is under /api/runs/{{runId}}. Keep the variables rather than pasting an ID from an earlier sale.'}</p>
+    <h2 id="bruno-flow">{da ? 'Følg de syv kald i Bruno' : 'Follow the seven requests in Bruno'}</h2>
+    <p>{da ? 'Åbn mappen bruno som collection i Bruno Desktop. Vælg No Environment for at bruge det hostede API på testing.mercantec.tech. Vælg local, hvis dit lokale API kører på port 5088. I begge tilfælde udfylder Bruno ' : 'Open the bruno folder as a collection in Bruno Desktop. Choose No Environment to use the hosted API at testing.mercantec.tech. Choose local if your local API is running on port 5088. In both cases Bruno fills in '}<code>{'{{baseUrl}}'}</code>{da ? ' med den valgte adresse.' : ' with the selected address.'}</p>
     <DataTable caption={da ? 'Syv kald i laboratoriets Bruno-collection' : 'Seven requests in the lab’s Bruno collection'} columns={[da ? 'Handling' : 'Action', 'HTTP', da ? 'Kontrollér og gem' : 'Check and capture']} rows={[
-      ['POST /api/runs', '201', 'runId, available = 1, unitPrice = 350'],
-      ['Alma · POST /reservations', '201', 'reservationId, available = 0'],
-      ['Noah · POST /reservations', '409', 'sold_out, available = 0'],
-      ['Alma · GET …/receipt', '409', 'not_confirmed'],
-      ['Alma · POST …/confirm', '200', id + ', confirmed'],
-      ['Alma · GET …/receipt', '200', id + ', Alma, 1 × 350 DKK'],
-      ['Noah · GET …/receipt', '403', 'wrong_guest'],
+      ['01 · POST /api/runs', '201', da ? 'Én billet til 350 DKK. Gem runId.' : 'One ticket at DKK 350. Save runId.'],
+      ['02 · Alma · POST …/reservations', '201', da ? 'Reserveret, nul ledige. Gem reservationId.' : 'Reserved, zero available. Save reservationId.'],
+      ['03 · Noah · POST …/reservations', '409', 'sold_out, available = 0'],
+      ['04 · Alma · GET …/receipt', '409', 'not_confirmed'],
+      ['05 · Alma · POST …/confirm', '200', id + ', confirmed'],
+      ['06 · Alma · GET …/receipt', '200', id + ', Alma, 1 × 350 DKK'],
+      ['07 · Noah · GET …/receipt', '403', 'wrong_guest'],
     ]} />
+    <h3>{da ? 'Gem værdierne, når svaret kommer' : 'Save values when the response arrives'}</h3>
+    <p>{da ? 'Send 01 New run med JSON-bodyen ' : 'Send 01 New run with the JSON body '}<code>{'{"available":1}'}</code>.
+      {' '}{da ? 'API’et returnerer salgskørslens nye ID. Åbn Script → Post Response på requesten. Her står JavaScript-linjen fra filens ' : 'The API returns the new run ID. Open Script → Post Response on the request. This is the JavaScript line from the file’s '}<code>script:post-response</code>{da ? '-blok.' : ' block.'}</p>
+    <CodeBlock language="javascript">{'bru.setVar("runId", res.getBody().runId);'}</CodeBlock>
+    <p>{da ? 'Bruno læser JSON-svaret med ' : 'Bruno reads the JSON response with '}<code>res.getBody()</code>{da ? ' og gemmer feltet som en runtime-variabel. Når du sender 02 Reserve for Alma, indsætter Bruno den værdi i URL’en. Requesten sender også headeren ' : ' and saves the field as a runtime variable. When you send 02 Reserve for Alma, Bruno inserts that value into the URL. The request also sends the header '}<code>X-Guest: Alma</code>.</p>
+    <CodeBlock language="text">{'POST {{baseUrl}}/api/runs/{{runId}}/reservations'}</CodeBlock>
+    <p>{da ? 'Svaret på 02 indeholder Almas reservations-ID. Dets Post Response-script gemmer det til kald 04–07. Kald 03 bruger stadig runId til at prøve at reservere på det samme salg.' : 'The response to 02 contains Alma’s reservation ID. Its Post Response script saves it for requests 04–07. Request 03 still uses runId to try reserving a ticket in the same sale.'}</p>
+    <CodeBlock language="javascript">{'bru.setVar("reservationId", res.getBody().reservationId);'}</CodeBlock>
+    <h3>{da ? 'Skriv testen på selve kaldet' : 'Write the test on the request'}</h3>
+    <p>{da ? 'Åbn 05 Confirm og vælg Tests på requesten. Fanen svarer til ' : 'Open 05 Confirm and select Tests on the request. The tab corresponds to the '}<code>tests</code>{da ? '-blokken i .bru-filen. URL’en bruger begge gemte ID’er. Når API’et har svaret, kører Bruno testfunktionen og viser resultatet sammen med svaret.' : ' block in the .bru file. The URL uses both saved IDs. After the API responds, Bruno runs the test function and shows the result alongside the response.'}</p>
+    <CodeBlock language="text">{`post {
+  url: {{baseUrl}}/api/runs/{{runId}}/reservations/{{reservationId}}/confirm
+  body: none
+  auth: none
+}
+
+headers {
+  X-Guest: Alma
+}
+
+tests {
+  test("Alma confirms her purchase", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().reservationId).to.equal(bru.getVar("reservationId"));
+    expect(res.getBody().status).to.equal("confirmed");
+  });
+}`}</CodeBlock>
+    <ol>
+      <li>{da ? 'Første assertion tjekker HTTP-statuskoden 200.' : 'The first assertion checks for HTTP status 200.'}</li>
+      <li>{da ? 'Anden assertion sammenligner ID’et i svaret med det, Bruno gemte fra kald 02. ' : 'The second assertion compares the response ID with the one Bruno saved in request 02. '}<code>{id}</code>{da ? ' bruges i URL’en, og ' : ' goes in the URL, and '}<code>bru.getVar("reservationId")</code>{da ? ' læser samme værdi i JavaScript.' : ' reads the same value in JavaScript.'}</li>
+      <li>{da ? 'Tredje assertion tjekker, at reservationens status i JSON er confirmed.' : 'The third assertion checks that the reservation status in the JSON is confirmed.'}</li>
+    </ol>
+    <p>{da ? 'Hvis 05 fejler, så tjek først, at 01 og 02 begge gav 201, og at svaret fra hvert kald indeholdt sit ID. Kør fra 01 igen for at få en ny billet og nye ID’er. Et forventet 409 i kald 03 eller 04 er en bestået test, når fejlkoden i JSON også passer.' : 'If 05 fails, first check that 01 and 02 both returned 201 and that each response contained its ID. Run again from 01 for a fresh ticket and IDs. An expected 409 in request 03 or 04 passes when the JSON error code also matches.'}</p>
+    <p><a href="https://blog.usebruno.com/bruno-tutorial">{da ? 'Brunos guide til scripts, variabler og tests' : 'Bruno’s guide to scripts, variables and tests'}</a></p>
     <details>
       <summary>{da ? 'Se de faktiske svar fra én Docker-kørsel' : 'Inspect actual responses from one Docker run'}</summary>
       <p>{da ? '01 New run oprettede salget med ' : '01 New run created the sale with '}<code>{'{"available":1}'}</code>.
