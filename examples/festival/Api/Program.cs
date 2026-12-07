@@ -98,7 +98,7 @@ reservations.MapGet("/receipt", (HttpContext http) =>
 {
     var reservation = (Reservation)http.Items["reservation"]!;
     if (reservation.ConfirmedAt is null)
-        return Results.Conflict(new { code = "not_confirmed" });
+        return Results.Conflict(new { code = "pending_confirmation" });
     return Results.Ok(new { reservationId = reservation.Id, reservation.Guest, reservation.Quantity, reservation.Amount, reservation.Currency });
 });
 
