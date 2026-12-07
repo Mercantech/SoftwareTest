@@ -7,7 +7,7 @@ public interface IDiscountPolicy
 
 public sealed class ClubDiscount : IDiscountPolicy
 {
-    public decimal Apply(decimal subtotal) => subtotal * 0.90m;
+    public decimal Apply(decimal subtotal) => subtotal * 0.95m;
 }
 
 public sealed class NoDiscount : IDiscountPolicy
